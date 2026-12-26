@@ -7,32 +7,32 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-1: #060a13;
-      --bg-2: #0c1528;
-      --glass: rgba(19, 29, 51, 0.68);
-      --border: rgba(255, 255, 255, 0.13);
-      --text: #f5f8ff;
-      --muted: #93a4c3;
-      --gold: #f6c453;
-      --gold-2: #ff9d00;
+      --bg-1: #050912;
+      --bg-2: #0c172d;
+      --glass: rgba(18, 30, 54, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f6f9ff;
+      --muted: #98a9c8;
+      --gold: #f7c652;
+      --gold-2: #ff9500;
       --blue: #4f8cff;
       --purple: #7c5cff;
-      --danger: #ff5d6c;
       --ok: #22c55e;
+      --danger: #ff5d6c;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 12px 12px 176px;
+      padding: 12px 12px 184px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 14% 0%, rgba(79, 140, 255, 0.28), transparent 44%),
-        radial-gradient(circle at 88% 8%, rgba(246, 196, 83, 0.18), transparent 42%),
+        radial-gradient(circle at 15% 0%, rgba(79, 140, 255, 0.32), transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(247, 198, 82, 0.2), transparent 42%),
         linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
     }
 
@@ -44,8 +44,8 @@
     .app { position: relative; z-index: 1; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.988); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes shine {
       0% { transform: translateX(-130%) skewX(-18deg); }
@@ -53,245 +53,193 @@
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
-    .anim { animation: fadeUp 0.28s cubic-bezier(.22,1,.36,1) both; }
+    .anim { animation: fadeUp 0.24s ease both; }
 
-    /* Header */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 10px;
     }
     .user-chip { display: flex; align-items: center; gap: 9px; }
     .avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, #4f8cff, #7c5cff);
-      display: grid; place-items: center; font-weight: 900; font-size: 16px;
-      border: 1.5px solid rgba(255,255,255,0.3);
-      box-shadow: 0 6px 18px rgba(79,140,255,0.35);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: grid; place-items: center; font-weight: 900; font-size: 17px;
+      border: 1.5px solid rgba(255,255,255,0.32);
+      box-shadow: 0 8px 20px rgba(79,140,255,0.35);
     }
-    .u-name { font-size: 14px; font-weight: 800; line-height: 1.15; }
+    .u-name { font-size: 14px; font-weight: 800; }
     .u-id { font-size: 11px; color: var(--muted); }
 
     .balance-pill {
       display: flex; align-items: center; gap: 7px;
       background: var(--glass); backdrop-filter: blur(14px);
-      border: 1px solid rgba(246,196,83,0.45);
-      border-radius: 999px; padding: 5px 7px 5px 12px;
-      font-size: 12px; font-weight: 800; color: var(--gold);
-      cursor: pointer; transition: transform 0.14s;
+      border: 1px solid rgba(247,198,82,0.5);
+      border-radius: 999px; padding: 6px 8px 6px 13px;
+      font-size: 12px; font-weight: 800; color: var(--gold); cursor: pointer;
     }
-    .balance-pill:active { transform: scale(0.96); }
     .plus-btn {
-      width: 24px; height: 24px; border-radius: 50%; border: none;
+      width: 26px; height: 26px; border-radius: 50%; border: none;
       background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff; font-weight: 900; font-size: 15px; line-height: 1;
-      cursor: pointer;
+      color: #fff; font-weight: 900; font-size: 16px; line-height: 1; cursor: pointer;
     }
 
-    /* Glass panels */
-    .glass-panel {
+    .panel {
       background: var(--glass); backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 17px;
+      border: 1px solid var(--border); border-radius: 18px;
       padding: 12px; margin-bottom: 10px;
     }
-    .glass-panel label {
-      display: block; font-size: 11px; color: var(--muted);
-      margin-bottom: 6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    .label {
+      display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
     }
-    .input-row { display: flex; gap: 8px; }
-    .glass-panel input {
-      width: 100%; background: rgba(5, 9, 18, 0.78);
+    .row { display: flex; gap: 8px; }
+    input {
+      width: 100%; background: rgba(5, 9, 18, 0.82);
       border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; color: var(--text); font-size: 15px; outline: none;
+      padding: 12px; color: var(--text); font-size: 15px; outline: none;
     }
-    .glass-panel input:focus { border-color: var(--gold); }
-    .mini-pill {
-      border: none; background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff; font-weight: 800; font-size: 13px;
-      padding: 0 15px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    input:focus { border-color: var(--gold); }
+
+    .btn-self {
+      border: none; border-radius: 12px; padding: 0 16px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
-    .mini-pill:active { transform: scale(0.96); }
+    .btn-self:active { transform: scale(0.96); }
+
     .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .hint.err { color: var(--danger); }
 
-    /* Slider */
-    .slider {
+    .hero {
       position: relative; overflow: hidden; border-radius: 18px;
+      padding: 14px 16px; margin-bottom: 10px;
       border: 1px solid rgba(255,255,255,0.16);
-      background: linear-gradient(135deg, rgba(255,112,67,0.32), rgba(79,140,255,0.26));
-      backdrop-filter: blur(14px); padding: 13px 15px; margin-bottom: 8px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.3), rgba(247,198,82,0.18));
     }
-    .slider::after {
-      content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+    .hero::after {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 42%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-      animation: shine 4.2s infinite; pointer-events: none;
+      animation: shine 4s infinite; pointer-events: none;
     }
-    .slide-tag {
-      display: inline-block; font-size: 10px; font-weight: 900;
-      padding: 2px 8px; border-radius: 999px;
-      background: var(--gold); color: #060a13; margin-bottom: 5px;
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--gold); color: #050912; font-size: 10px; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 5px;
     }
-    .slide-title { font-size: 15px; font-weight: 900; margin: 0 0 2px; }
-    .slide-sub { font-size: 12px; color: rgba(255,255,255,0.84); margin: 0; }
-    .dots { display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; }
-    .dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.24); transition: all 0.25s; }
-    .dot.active { width: 18px; background: var(--blue); }
+    .hero-title { font-size: 16px; font-weight: 900; margin: 0 0 2px; }
+    .hero-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin: 0; }
 
-    .live-bar {
+    .live {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--glass); border: 1px solid var(--border);
       border-radius: 13px; padding: 8px 12px; margin-bottom: 10px; font-size: 12px;
     }
-    .live-dot {
+    .dot {
       width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
       display: inline-block; margin-right: 6px; animation: pulseDot 1.6s infinite;
     }
 
-    .tiles-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
-    .tile-big {
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .card {
       background: var(--glass); border: 1px solid var(--border);
-      border-radius: 17px; padding: 12px; cursor: pointer;
-    }
-    .tile-big:active { transform: scale(0.96); }
-    .tile-title { font-size: 15px; font-weight: 800; }
-    .tile-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .section-title {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.7px;
-      text-transform: uppercase; color: var(--muted); margin: 12px 2px 8px;
-    }
-    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .pkg-card {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px; cursor: pointer;
+      border-radius: 16px; padding: 12px; cursor: pointer;
       transition: transform 0.14s, border-color 0.2s, background 0.2s;
     }
-    .pkg-card:active { transform: scale(0.96); }
-    .pkg-card.active {
-      background: linear-gradient(135deg, rgba(246,196,83,0.25), rgba(255,157,0,0.12));
-      border-color: var(--gold); box-shadow: 0 0 18px rgba(246,196,83,0.22);
+    .card:active { transform: scale(0.96); }
+    .card.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(247,198,82,0.26), rgba(255,149,0,0.12));
+      box-shadow: 0 0 18px rgba(247,198,82,0.22);
     }
-    .pkg-amt { font-size: 15px; font-weight: 800; }
-    .pkg-price { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+    .card-title { font-size: 16px; font-weight: 900; }
+    .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; }
 
-    /* Wallet */
-    .wallet-hero {
-      position: relative; overflow: hidden;
-      border-radius: 20px; padding: 16px;
-      background: linear-gradient(135deg, #f6c453 0%, #e08e1b 65%, #b8640b 100%);
-      color: #090d16; margin-bottom: 10px;
-      box-shadow: 0 12px 28px rgba(246,196,83,0.22);
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 15px; padding: 10px; text-align: center;
     }
-    .wallet-label { font-size: 11px; font-weight: 900; letter-spacing: 0.8px; opacity: 0.8; }
+    .stat-val { font-size: 16px; font-weight: 900; color: var(--gold); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .wallet-card {
+      border-radius: 20px; padding: 16px; margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #060a13;
+    }
     .wallet-val { font-size: 28px; font-weight: 950; margin-top: 4px; }
-    .wallet-actions {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
-    }
-    .w-btn {
-      border: 1px solid var(--border); background: var(--glass); color: var(--text);
-      border-radius: 13px; padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .w-btn.active { border-color: var(--gold); color: var(--gold); }
-    .amt-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-    .amt-chip {
-      border: 1px solid var(--border); background: rgba(5,9,18,0.65); color: var(--text);
-      border-radius: 11px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .amt-chip.active { border-color: var(--gold); background: rgba(246,196,83,0.18); color: var(--gold); }
-    .pay-box {
-      border: 1px solid rgba(246,196,83,0.45); background: rgba(7,13,26,0.88);
-      border-radius: 16px; padding: 13px; margin-top: 10px;
-    }
-    .pay-row {
+
+    .copy-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--glass); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-top: 8px; font-size: 14px; font-weight: 800;
+      background: rgba(5,9,18,0.75); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 13px; font-weight: 800;
     }
     .copy-btn {
-      border: none; background: rgba(246,196,83,0.18); color: var(--gold);
-      border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border: none; border-radius: 9px; padding: 6px 10px;
+      background: rgba(247,198,82,0.2); color: var(--gold); font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* Top Podium */
-    .podium {
-      display: grid; grid-template-columns: 1fr 1.14fr 1fr; gap: 8px;
-      align-items: end; margin: 10px 0 12px;
+    .leader-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 8px;
     }
-    .pod-item {
-      text-align: center; background: var(--glass); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px 6px 10px;
-    }
-    .pod-item.first {
-      background: linear-gradient(180deg, rgba(246,196,83,0.32), rgba(19,29,51,0.82));
-      border-color: rgba(246,196,83,0.7); padding-top: 16px;
-    }
-    .pod-num { font-size: 24px; font-weight: 900; color: var(--gold); }
-    .pod-name { font-size: 12px; font-weight: 800; margin-top: 2px; }
-    .pod-sum { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .top-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 13px; background: var(--glass); border: 1px solid var(--border);
-      border-radius: 13px; margin-bottom: 7px; font-size: 13px;
+    .leader-item.top1 {
+      border-color: rgba(247,198,82,0.75);
+      background: linear-gradient(135deg, rgba(247,198,82,0.24), rgba(18,30,54,0.82));
     }
 
-    /* Checkout bar */
-    .checkout-bar {
-      position: fixed; left: 10px; right: 10px; bottom: 86px;
-      background: rgba(12, 20, 37, 0.96); backdrop-filter: blur(18px);
+    .checkout {
+      position: fixed; left: 10px; right: 10px; bottom: 88px;
+      background: rgba(9, 16, 31, 0.96); backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
       padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      z-index: 20; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      z-index: 20; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
     }
-    .sum-label { font-size: 12px; color: var(--muted); }
-    .sum-val { font-size: 17px; font-weight: 900; color: var(--gold); }
     .btn-order {
-      border: none; background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13; font-weight: 900; font-size: 15px;
-      padding: 13px 22px; border-radius: 14px; cursor: pointer;
+      border: none; border-radius: 14px; padding: 14px 24px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #060a13; font-weight: 900; font-size: 15px; cursor: pointer;
     }
-    .btn-order:active { transform: scale(0.96); }
     .btn-order:disabled { opacity: 0.45; }
 
-    /* Bottom nav */
-    .bottom-nav {
-      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 68px;
-      background: rgba(9, 15, 29, 0.95); backdrop-filter: blur(22px);
+    .nav {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 70px;
+      background: rgba(8, 14, 28, 0.96); backdrop-filter: blur(22px);
       border: 1px solid rgba(255,255,255,0.16); border-radius: 22px;
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30; padding: 5px; gap: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; z-index: 30;
     }
-    .nav-item {
+    .nav-btn {
       border: none; background: transparent; color: var(--muted); border-radius: 17px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; gap: 3px; cursor: pointer; transition: all 0.2s ease;
+      font-size: 12px; font-weight: 800; gap: 3px; cursor: pointer;
     }
-    .nav-item span:first-child { font-size: 19px; line-height: 1; }
-    .nav-item.active {
-      background: linear-gradient(135deg, rgba(79,140,255,0.95), rgba(124,92,255,0.95));
-      color: #fff; box-shadow: 0 6px 18px rgba(79,140,255,0.42);
+    .nav-btn span:first-child { font-size: 20px; line-height: 1; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff; box-shadow: 0 6px 18px rgba(79,140,255,0.45);
     }
 
     .hidden { display: none !important; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.74);
-      backdrop-filter: blur(4px); display: grid; place-items: end; z-index: 50;
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: grid; place-items: end; z-index: 50;
     }
-    .modal-sheet {
-      width: 100%; background: #0f182b; border-top-left-radius: 24px; border-top-right-radius: 24px;
-      border-top: 1px solid var(--border); padding: 18px 16px 28px; animation: fadeUp 0.22s ease both;
+    .sheet {
+      width: 100%; background: #0e172b; border-top-left-radius: 24px; border-top-right-radius: 24px;
+      border-top: 1px solid var(--border); padding: 18px 16px 28px;
     }
-    .modal-title { font-size: 17px; font-weight: 900; margin: 0 0 6px; }
-    .modal-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
-    .modal-btn {
+    .m-btn {
       width: 100%; display: block; text-align: center; text-decoration: none;
-      padding: 13px; border-radius: 13px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06); color: var(--text);
-      font-weight: 800; font-size: 14px; margin-bottom: 8px; cursor: pointer;
+      border-radius: 13px; padding: 13px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07); color: var(--text);
+      font-weight: 800; font-size: 14px; margin-top: 8px; cursor: pointer;
     }
-    .modal-btn.primary {
+    .m-btn.primary {
       background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #060a13; border: none;
     }
   </style>
@@ -308,185 +256,137 @@
           <div class="u-id" id="u-id">1 ⭐ = 240 UZS</div>
         </div>
       </div>
-      <div class="balance-pill" id="btn-wallet-pill" title="Открыть кошелёк">
-        <span id="header-balance">0 UZS</span>
-        <button class="plus-btn" id="btn-top-wallet" type="button">+</button>
+      <div class="balance-pill" id="btn-wallet">
+        <span id="hdr-bal">0 UZS</span>
+        <button class="plus-btn" type="button">+</button>
       </div>
     </div>
 
-    <!-- RECIPIENT ON TOP -->
-    <div class="glass-panel" id="recipient-panel">
-      <label for="username">Кому отправляем (@username)</label>
-      <div class="input-row">
-        <input id="username" type="text" placeholder="@durov" autocomplete="off" />
-        <button class="mini-pill" id="btn-self" type="button">себе</button>
+    <!-- RECIPIENT + QUICK CUSTOM STARS ON TOP -->
+    <div class="panel" id="top-controls">
+      <label class="label" for="username">Кому отправляем (@username)</label>
+      <div class="row">
+        <input id="username" type="text" placeholder="@nmtllv" autocomplete="off" />
+        <button class="btn-self" id="btn-self" type="button">себе</button>
       </div>
       <div class="hint" id="self-hint">Нажмите «себе», чтобы подставить ваш никнейм.</div>
+
+      <label class="label" for="custom-stars" style="margin-top:10px;">Своё количество Stars (от 50, по 240 UZS)</label>
+      <input id="custom-stars" type="number" min="50" step="1" placeholder="Введите число: например 100, 150, 777..." />
+      <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
     </div>
 
     <!-- STARS -->
     <section id="view-stars" class="anim">
-      <div class="slider">
-        <span class="slide-tag" id="slide-tag">❄ АКЦИЯ</span>
-        <h2 class="slide-title" id="slide-title">До Нового года 4 дня!</h2>
-        <p class="slide-sub" id="slide-sub">Stars и Premium без входа в аккаунт.</p>
+      <div class="hero">
+        <div class="badge">❄ VERO • UZ</div>
+        <div class="hero-title">Stars и Premium без входа</div>
+        <div class="hero-sub">Оформление заказа в один клик с отправкой чека боту.</div>
       </div>
-      <div class="dots" id="slider-dots"></div>
 
-      <div class="live-bar">
-        <div><span class="live-dot"></span><b>LIVE</b> • Приём заявок 24/7</div>
+      <div class="live">
+        <div><span class="dot"></span><b>LIVE</b> • Приём заявок 24/7</div>
         <span style="color:var(--gold);font-weight:800;">от 50 ⭐</span>
       </div>
 
-      <div class="tiles-2">
-        <div class="tile-big" id="go-stars">
-          <div class="tile-title">⭐ Stars</div>
-          <div class="tile-sub">Пакеты и своё число</div>
-        </div>
-        <div class="tile-big" id="go-premium">
-          <div class="tile-title">💎 Premium</div>
-          <div class="tile-sub">3, 6 и 12 месяцев</div>
-        </div>
-      </div>
-
-      <div class="section-title">Пакеты Telegram Stars</div>
-      <div class="pkg-grid" id="stars-grid"></div>
-
-      <div class="glass-panel" style="margin-top:10px;">
-        <label for="custom-stars">Своё количество Stars (от 50, по 240 UZS)</label>
-        <input id="custom-stars" type="number" min="50" step="1" placeholder="Например: 55, 75, 120..." />
-        <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
-      </div>
+      <div class="grid-2" id="stars-grid"></div>
     </section>
 
     <!-- PREMIUM -->
     <section id="view-premium" class="hidden anim">
-      <div class="section-title">Telegram Premium (без входа)</div>
-      <div class="pkg-grid" id="premium-grid" style="grid-template-columns:1fr;"></div>
+      <div class="label">Telegram Premium</div>
+      <div id="premium-grid" style="display:grid;gap:8px;"></div>
     </section>
 
     <!-- WALLET -->
     <section id="view-wallet" class="hidden anim">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div class="section-title" style="margin:0;">💎 Кошелёк</div>
-        <button class="copy-btn" id="btn-refresh-wallet" type="button">Обновить</button>
+      <div class="wallet-card">
+        <div style="font-size:11px;font-weight:900;opacity:.8;">БАЛАНС КОШЕЛЬКА</div>
+        <div class="wallet-val" id="wallet-bal">0 UZS</div>
       </div>
-
-      <div class="wallet-hero">
-        <div class="wallet-label">БАЛАНС (ЛОКАЛЬНЫЙ)</div>
-        <div class="wallet-val" id="wallet-balance">0 UZS</div>
-      </div>
-
-      <div class="wallet-actions">
-        <button class="w-btn active" id="w-tab-topup" type="button">↑ Пополнить</button>
-        <button class="w-btn" id="w-tab-orders" type="button">📦 Заказы</button>
-        <button class="w-btn" id="w-tab-history" type="button">🕒 История</button>
-      </div>
-
-      <div id="w-panel-topup" class="glass-panel">
-        <label for="topup-amount">Сумма пополнения (до 350 000 UZS)</label>
-        <input id="topup-amount" type="number" min="1000" max="350000" step="1000" value="50000" />
-        <div class="amt-chips" id="amt-chips"></div>
-        <button class="modal-btn primary" style="margin-top:12px;margin-bottom:0;" id="btn-start-topup" type="button">
-          Перейти к оплате
-        </button>
-
-        <div class="pay-box hidden" id="pay-details">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-            <span>Данные перевода</span>
-            <span style="color:var(--gold);" id="pay-timer">05:00</span>
-          </div>
-          <div class="pay-row">
-            <span id="pay-sum-text">50 000 UZS</span>
-            <button class="copy-btn" id="copy-pay-sum" type="button">Копировать</button>
-          </div>
-          <div class="pay-row">
-            <span id="pay-card-text">Уточняйте карту у бота</span>
-            <button class="copy-btn" id="copy-pay-card" type="button">Копировать</button>
-          </div>
-          <div class="hint">Оплата проверяется вручную по чеку в боте.</div>
-          <a class="modal-btn primary" style="margin-top:10px;margin-bottom:0;" id="topup-bot-link" href="#">
-            Отправить чек в боте
-          </a>
+      <div class="panel">
+        <label class="label" for="topup-val">Пополнение баланса</label>
+        <input id="topup-val" type="number" min="1000" max="350000" step="1000" value="50000" />
+        <div class="copy-row">
+          <span id="card-display"></span>
+          <button class="copy-btn" id="copy-card" type="button">Копировать</button>
         </div>
+        <a class="m-btn primary" id="topup-link" href="#">Отправить чек в боте</a>
       </div>
-
-      <div id="w-panel-orders" class="glass-panel hidden"></div>
-      <div id="w-panel-history" class="glass-panel hidden"></div>
     </section>
 
-    <!-- TOP -->
+    <!-- AUTO TOP -->
     <section id="view-top" class="hidden anim">
-      <div class="section-title">Топ покупателей • Декабрь</div>
-      <div class="podium">
-        <div class="pod-item"><div class="pod-num">2</div><div class="pod-name">Javohir</div><div class="pod-sum">412 000 UZS</div></div>
-        <div class="pod-item first"><div style="font-size:20px;">👑</div><div class="pod-num">1</div><div class="pod-name">Azizbek</div><div class="pod-sum">685 000 UZS</div></div>
-        <div class="pod-item"><div class="pod-num">3</div><div class="pod-name">Madina</div><div class="pod-sum">294 000 UZS</div></div>
-      </div>
-      <div class="top-row"><span>4. Timur_UZ</span><b style="color:var(--gold)">210 000 UZS</b></div>
-      <div class="top-row"><span>5. Shahzod</span><b style="color:var(--gold)">168 000 UZS</b></div>
-      <div class="top-row"><span>6. Nodira</span><b style="color:var(--gold)">132 000 UZS</b></div>
-      <div class="top-row"><span>7. Farrukh</span><b style="color:var(--gold)">96 000 UZS</b></div>
-      <div class="top-row"><span>8. Dilnoza</span><b style="color:var(--gold)">74 000 UZS</b></div>
+      <div class="label">Авто-рейтинг покупателей (по заказам)</div>
+      <div id="leaders-list"></div>
     </section>
 
     <!-- PROFILE -->
     <section id="view-profile" class="hidden anim">
-      <div class="glass-panel">
-        <div class="tile-title" id="prof-name">Покупатель</div>
-        <div class="tile-sub" id="prof-id">ID: —</div>
+      <div class="panel">
+        <div class="card-title" id="prof-name">VERO • UZ</div>
+        <div class="u-id" id="prof-meta">ID: —</div>
       </div>
-      <div class="glass-panel">
-        <div class="tile-title" style="margin-bottom:6px;">Реферальная ссылка</div>
-        <button class="modal-btn primary" style="margin:0;" id="copy-ref" type="button">Скопировать ссылку на бота</button>
+      <div class="stats-3">
+        <div class="stat-box"><div class="stat-val" id="st-count">0</div><div class="stat-lbl">Заказов</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-stars">0</div><div class="stat-lbl">Stars</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-spent">0</div><div class="stat-lbl">UZS</div></div>
+      </div>
+      <div class="panel">
+        <div class="label">История заказов</div>
+        <div id="prof-history"><div class="hint">Заказов пока нет.</div></div>
+      </div>
+      <div class="panel">
+        <button class="m-btn primary" style="margin-top:0;" id="copy-ref" type="button">Скопировать ссылку на бота</button>
       </div>
     </section>
   </div>
 
-  <!-- CHECKOUT BAR -->
-  <div class="checkout-bar" id="checkout-bar">
+  <!-- CHECKOUT -->
+  <div class="checkout" id="checkout-bar">
     <div>
-      <div class="sum-label" id="sum-label">50 Stars</div>
-      <div class="sum-val" id="sum-val">13 000 UZS</div>
+      <div class="u-id" id="sum-title">50 Stars</div>
+      <div class="card-price" style="font-size:17px;" id="sum-price">13 000 UZS</div>
     </div>
-    <button class="btn-order" id="btn-order" type="button">Оформить</button>
+    <button class="btn-order" id="btn-checkout" type="button">Оформить</button>
   </div>
 
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-nav="stars" type="button"><span>⭐</span><span>Stars</span></button>
-    <button class="nav-item" data-nav="premium" type="button"><span>💎</span><span>Premium</span></button>
-    <button class="nav-item" data-nav="top" type="button"><span>🏆</span><span>Топ</span></button>
-    <button class="nav-item" data-nav="profile" type="button"><span>👤</span><span>Профиль</span></button>
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" data-nav="stars" type="button"><span>⭐</span><span>Stars</span></button>
+    <button class="nav-btn" data-nav="premium" type="button"><span>💎</span><span>Premium</span></button>
+    <button class="nav-btn" data-nav="top" type="button"><span>🏆</span><span>Топ</span></button>
+    <button class="nav-btn" data-nav="profile" type="button"><span>👤</span><span>Профиль</span></button>
   </nav>
 
   <!-- MODAL -->
-  <div class="modal-backdrop hidden" id="order-modal">
-    <div class="modal-sheet">
-      <h3 class="modal-title">Отправка заказа</h3>
-      <p class="modal-sub" id="modal-summary"></p>
-      <a class="modal-btn primary" id="modal-deep-link" href="#">Открыть заказ в боте</a>
-      <button class="modal-btn" id="modal-send-webapp" type="button">Отправить через Mini App</button>
-      <button class="modal-btn" id="modal-close" type="button">Закрыть</button>
+  <div class="modal hidden" id="modal">
+    <div class="sheet">
+      <div class="card-title">Отправка заказа</div>
+      <div class="u-id" id="modal-info" style="margin:6px 0 10px;"></div>
+      <a class="m-btn primary" id="modal-link" href="#">Открыть заказ в боте</a>
+      <button class="m-btn" id="modal-send" type="button">Отправить через Mini App</button>
+      <button class="m-btn" id="modal-close" type="button">Закрыть</button>
     </div>
   </div>
 
   <script>
     const BOT_USERNAME = "veropremiumbot";
+    const CARD_NUMBER = "8600 0000 0000 0000"; // <-- при желании вставь свою карту
     const STAR_RATE = 240;
 
     // Snow
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let w, h, flakes = [];
-    function resize() {
+    function resizeSnow() {
       w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 42 }, () => ({
+      flakes = Array.from({ length: 40 }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 2.2 + 0.6, s: Math.random() * 0.7 + 0.3, d: Math.random() * 0.6 - 0.3,
+        r: Math.random() * 2 + 0.6, s: Math.random() * 0.7 + 0.3, d: Math.random() * 0.5 - 0.25,
       }));
     }
-    function drawSnow() {
+    function tickSnow() {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "rgba(255,255,255,0.65)";
       flakes.forEach((f) => {
@@ -495,159 +395,54 @@
         if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
         if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
       });
-      requestAnimationFrame(drawSnow);
+      requestAnimationFrame(tickSnow);
     }
-    resize(); drawSnow();
-    window.addEventListener("resize", resize);
+    resizeSnow(); tickSnow();
+    window.addEventListener("resize", resizeSnow);
 
-    // Slider
-    const SLIDES = [
-      { tag: "❄ АКЦИЯ", title: "До Нового года 4 дня!", sub: "Stars и Premium без входа в аккаунт." },
-      { tag: "⚡ БЫСТРО", title: "Заказ за 30 секунд", sub: "Выбираете пакет — бот сразу присылает реквизиты." },
-      { tag: "💎 ВЫГОДНО", title: "1 Stars = 240 UZS", sub: "Нажмите на баланс вверху, чтобы открыть кошелёк." },
-    ];
-    let slideIdx = 0;
-    const dotsBox = document.getElementById("slider-dots");
-    function renderSlide() {
-      const s = SLIDES[slideIdx];
-      document.getElementById("slide-tag").textContent = s.tag;
-      document.getElementById("slide-title").textContent = s.title;
-      document.getElementById("slide-sub").textContent = s.sub;
-      dotsBox.innerHTML = SLIDES.map((_, i) => `<span class="dot ${i === slideIdx ? "active" : ""}"></span>`).join("");
-    }
-    renderSlide();
-    setInterval(() => { slideIdx = (slideIdx + 1) % SLIDES.length; renderSlide(); }, 4000);
+    const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
 
-    // Telegram WebApp user
+    // User + fallback username
     const tg = window.Telegram?.WebApp;
-    let myUsername = "";
+    let detectedUsername = localStorage.getItem("vero_saved_user") || "";
     if (tg) {
       tg.ready(); tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Покупатель";
-        myUsername = u.username || "";
-        document.getElementById("avatar").textContent = (u.first_name || "V")[0].toUpperCase();
-        document.getElementById("u-name").textContent = name;
-        document.getElementById("u-id").textContent = `ID: ${u.id}`;
-        document.getElementById("prof-name").textContent = name;
-        document.getElementById("prof-id").textContent = `ID: ${u.id}${u.username ? " • @" + u.username : ""}`;
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Покупатель";
         if (u.username) {
-          document.getElementById("username").value = "@" + u.username;
-          document.getElementById("self-hint").textContent = `Ваш никнейм: @${u.username}`;
+          detectedUsername = u.username;
+          localStorage.setItem("vero_saved_user", u.username);
         }
+        document.getElementById("avatar").textContent = (u.first_name || "V")[0].toUpperCase();
+        document.getElementById("u-name").textContent = fullName;
+        document.getElementById("u-id").textContent = `ID: ${u.id}`;
+        document.getElementById("prof-name").textContent = fullName;
+        document.getElementById("prof-meta").textContent = `ID: ${u.id}${detectedUsername ? " • @" + detectedUsername : ""}`;
       }
+    }
+
+    const userInput = document.getElementById("username");
+    if (detectedUsername) {
+      userInput.value = "@" + detectedUsername;
+      document.getElementById("self-hint").textContent = `Ваш никнейм: @${detectedUsername}`;
     }
 
     document.getElementById("btn-self").onclick = () => {
-      const uname = tg?.initDataUnsafe?.user?.username || myUsername;
+      const typed = userInput.value.trim().replace(/^@+/, "");
+      const uname = tg?.initDataUnsafe?.user?.username || detectedUsername || typed;
       if (uname) {
-        document.getElementById("username").value = "@" + uname;
+        detectedUsername = uname;
+        localStorage.setItem("vero_saved_user", uname);
+        userInput.value = "@" + uname;
         document.getElementById("self-hint").textContent = `Подставлено: @${uname}`;
+        document.getElementById("self-hint").className = "hint";
       } else {
-        document.getElementById("self-hint").textContent = "У вашего аккаунта нет @username — введите вручную.";
+        document.getElementById("self-hint").textContent = "Введите @username в поле выше и нажмите «себе» для сохранения.";
+        document.getElementById("self-hint").className = "hint err";
       }
     };
 
-    const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
-
-    // Wallet state
-    function getBalance() { return parseInt(localStorage.getItem("vero_balance") || "0", 10) || 0; }
-    function syncBalanceUI() {
-      const b = getBalance();
-      document.getElementById("header-balance").textContent = fmt(b);
-      document.getElementById("wallet-balance").textContent = fmt(b);
-    }
-
-    const TOPUP_CHIPS = [20000, 50000, 100000, 250000, 350000];
-    const chipsBox = document.getElementById("amt-chips");
-    const topupInput = document.getElementById("topup-amount");
-    function renderChips() {
-      const cur = parseInt(topupInput.value || "0", 10);
-      chipsBox.innerHTML = "";
-      TOPUP_CHIPS.forEach((v) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "amt-chip" + (cur === v ? " active" : "");
-        b.textContent = fmt(v).replace(" UZS", "");
-        b.onclick = () => { topupInput.value = v; renderChips(); };
-        chipsBox.appendChild(b);
-      });
-    }
-    topupInput.addEventListener("input", renderChips);
-    renderChips();
-
-    let payTimerId = null;
-    function startPayTimer() {
-      if (payTimerId) clearInterval(payTimerId);
-      let left = 300;
-      const el = document.getElementById("pay-timer");
-      const tick = () => {
-        const m = String(Math.floor(left / 60)).padStart(2, "0");
-        const s = String(left % 60).padStart(2, "0");
-        el.textContent = `${m}:${s}`;
-        if (left <= 0) clearInterval(payTimerId);
-        left -= 1;
-      };
-      tick();
-      payTimerId = setInterval(tick, 1000);
-    }
-
-    document.getElementById("btn-start-topup").onclick = () => {
-      const val = parseInt(topupInput.value || "0", 10);
-      if (!val || val < 1000 || val > 350000) {
-        alert("Введите сумму от 1 000 до 350 000 UZS");
-        return;
-      }
-      document.getElementById("pay-sum-text").textContent = fmt(val);
-      document.getElementById("topup-bot-link").href = `https://t.me/${BOT_USERNAME}?start=topup_${val}`;
-      document.getElementById("pay-details").classList.remove("hidden");
-      startPayTimer();
-      saveWalletHistory(`Заявка на пополнение ${fmt(val)}`);
-    };
-
-    document.getElementById("copy-pay-sum").onclick = async () => {
-      try { await navigator.clipboard.writeText(String(parseInt(topupInput.value || "0", 10))); } catch (_) {}
-      alert("Сумма скопирована");
-    };
-    document.getElementById("copy-pay-card").onclick = async () => {
-      try { await navigator.clipboard.writeText(document.getElementById("pay-card-text").textContent); } catch (_) {}
-      alert("Реквизиты скопированы");
-    };
-
-    function saveWalletHistory(text) {
-      const list = JSON.parse(localStorage.getItem("vero_wallet_hist") || "[]");
-      list.unshift({ text, date: new Date().toLocaleString("ru-RU") });
-      localStorage.setItem("vero_wallet_hist", JSON.stringify(list.slice(0, 15)));
-      renderWalletPanels();
-    }
-
-    function renderWalletPanels() {
-      const orders = JSON.parse(localStorage.getItem("vero_orders") || "[]");
-      document.getElementById("w-panel-orders").innerHTML = orders.length
-        ? orders.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold)">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
-        : `<div class="hint">Заказов пока нет.</div>`;
-
-      const hist = JSON.parse(localStorage.getItem("vero_wallet_hist") || "[]");
-      document.getElementById("w-panel-history").innerHTML = hist.length
-        ? hist.map((h) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;"><b>${h.text}</b><div class="hint">${h.date}</div></div>`).join("")
-        : `<div class="hint">История пуста.</div>`;
-    }
-
-    function switchWalletSub(sub) {
-      document.getElementById("w-tab-topup").classList.toggle("active", sub === "topup");
-      document.getElementById("w-tab-orders").classList.toggle("active", sub === "orders");
-      document.getElementById("w-tab-history").classList.toggle("active", sub === "history");
-      document.getElementById("w-panel-topup").classList.toggle("hidden", sub !== "topup");
-      document.getElementById("w-panel-orders").classList.toggle("hidden", sub !== "orders");
-      document.getElementById("w-panel-history").classList.toggle("hidden", sub !== "history");
-    }
-    document.getElementById("w-tab-topup").onclick = () => switchWalletSub("topup");
-    document.getElementById("w-tab-orders").onclick = () => switchWalletSub("orders");
-    document.getElementById("w-tab-history").onclick = () => switchWalletSub("history");
-    document.getElementById("btn-refresh-wallet").onclick = () => { syncBalanceUI(); renderWalletPanels(); };
-
-    // Packages
     const STARS_PACKAGES = [
       { amount: 50, price: 13000 }, { amount: 100, price: 24000 },
       { amount: 150, price: 36000 }, { amount: 200, price: 49000 },
@@ -670,13 +465,14 @@
       STARS_PACKAGES.forEach((p) => {
         const div = document.createElement("div");
         const active = customStars === null && selectedStar.amount === p.amount;
-        div.className = "pkg-card" + (active ? " active" : "");
-        div.innerHTML = `<div class="pkg-amt">⭐ ${p.amount}</div><div class="pkg-price">${fmt(p.price)}</div>`;
+        div.className = "card" + (active ? " active" : "");
+        div.innerHTML = `<div class="card-title">⭐ ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
         div.onclick = () => {
-          customStars = null; document.getElementById("custom-stars").value = "";
+          customStars = null;
+          document.getElementById("custom-stars").value = "";
           document.getElementById("custom-hint").textContent = "Минимум — 50 Stars.";
           document.getElementById("custom-hint").className = "hint";
-          selectedStar = p; renderPackages(); updateSummary();
+          selectedStar = p; renderPackages(); updateCheckout();
         };
         sGrid.appendChild(div);
       });
@@ -685,15 +481,15 @@
       pGrid.innerHTML = "";
       PREMIUM_PACKAGES.forEach((p) => {
         const div = document.createElement("div");
-        div.className = "pkg-card" + (selectedPremium.months === p.months ? " active" : "");
-        div.innerHTML = `<div class="pkg-amt">💎 ${p.label}</div><div class="pkg-price">${fmt(p.price)}</div>`;
-        div.onclick = () => { selectedPremium = p; renderPackages(); updateSummary(); };
+        div.className = "card" + (selectedPremium.months === p.months ? " active" : "");
+        div.innerHTML = `<div class="card-title">💎 ${p.label}</div><div class="card-price">${fmt(p.price)}</div>`;
+        div.onclick = () => { selectedPremium = p; renderPackages(); updateCheckout(); };
         pGrid.appendChild(div);
       });
     }
 
     function getOrder() {
-      const username = document.getElementById("username").value.trim().replace(/^@+/, "");
+      const username = userInput.value.trim().replace(/^@+/, "");
       if (mode === "stars") {
         const amount = customStars !== null ? customStars : selectedStar.amount;
         if (!amount || amount < 50) return null;
@@ -704,61 +500,129 @@
       return { type: "premium", months: selectedPremium.months, label: selectedPremium.label, price: selectedPremium.price, username, title: `Premium • ${selectedPremium.label}` };
     }
 
-    function updateSummary() {
+    function updateCheckout() {
       const o = getOrder();
-      const btn = document.getElementById("btn-order");
-      if (!o) { document.getElementById("sum-label").textContent = "Минимум 50 Stars"; document.getElementById("sum-val").textContent = "—"; btn.disabled = true; return; }
+      const btn = document.getElementById("btn-checkout");
+      if (!o) {
+        document.getElementById("sum-title").textContent = "Минимум 50 Stars";
+        document.getElementById("sum-price").textContent = "—";
+        btn.disabled = true; return;
+      }
       btn.disabled = false;
-      document.getElementById("sum-label").textContent = o.title;
-      document.getElementById("sum-val").textContent = fmt(o.price);
+      document.getElementById("sum-title").textContent = o.title;
+      document.getElementById("sum-price").textContent = fmt(o.price);
     }
-
-    function switchNav(nav) {
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
-      ["stars", "premium", "wallet", "top", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
-      const showOrder = nav === "stars" || nav === "premium";
-      document.getElementById("recipient-panel").classList.toggle("hidden", !showOrder);
-      document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
-      if (showOrder) { mode = nav; updateSummary(); }
-      if (nav === "wallet") { syncBalanceUI(); renderWalletPanels(); }
-    }
-
-    document.querySelectorAll(".nav-item").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
-    document.getElementById("go-stars").onclick = () => switchNav("stars");
-    document.getElementById("go-premium").onclick = () => switchNav("premium");
-    document.getElementById("btn-wallet-pill").onclick = () => switchNav("wallet");
-    document.getElementById("btn-top-wallet").onclick = (e) => { e.stopPropagation(); switchNav("wallet"); };
 
     document.getElementById("custom-stars").addEventListener("input", (e) => {
       const hint = document.getElementById("custom-hint");
-      if (!e.target.value) { customStars = null; hint.textContent = "Минимум — 50 Stars."; hint.className = "hint"; }
-      else {
-        const val = parseInt(e.target.value, 10);
-        customStars = isNaN(val) ? 0 : val;
+      if (!e.target.value) {
+        customStars = null; hint.textContent = "Минимум — 50 Stars."; hint.className = "hint";
+      } else {
+        const v = parseInt(e.target.value, 10);
+        customStars = Number.isNaN(v) ? 0 : v;
         if (customStars < 50) { hint.textContent = "Нельзя меньше 50 Stars!"; hint.className = "hint err"; }
         else { hint.textContent = `Расчёт: ${customStars} × 240 = ${fmt(customStars * STAR_RATE)}`; hint.className = "hint"; }
       }
-      renderPackages(); updateSummary();
+      renderPackages(); updateCheckout();
     });
 
-    function saveHistory(o) {
-      const list = JSON.parse(localStorage.getItem("vero_orders") || "[]");
-      list.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
-      localStorage.setItem("vero_orders", JSON.stringify(list.slice(0, 15)));
-      renderWalletPanels();
+    // Storage: orders + auto leaders
+    function loadOrders() { return JSON.parse(localStorage.getItem("vero_orders_v2") || "[]"); }
+    function loadLeaders() { return JSON.parse(localStorage.getItem("vero_leaders_v2") || "[]"); }
+
+    function recordOrder(o) {
+      const orders = loadOrders();
+      orders.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
+      localStorage.setItem("vero_orders_v2", JSON.stringify(orders.slice(0, 30)));
+
+      const leaders = loadLeaders();
+      const key = o.username || "buyer";
+      const existing = leaders.find((x) => x.key === key);
+      if (existing) {
+        existing.spent += Number(o.price || 0);
+        existing.stars += Number(o.amount || 0);
+        existing.orders += 1;
+      } else {
+        leaders.push({ key, name: o.username ? "@" + o.username : "Покупатель", spent: Number(o.price || 0), stars: Number(o.amount || 0), orders: 1 });
+      }
+      leaders.sort((a, b) => b.spent - a.spent);
+      localStorage.setItem("vero_leaders_v2", JSON.stringify(leaders.slice(0, 20)));
+      renderProfileAndTop();
     }
 
-    const modal = document.getElementById("order-modal");
-    document.getElementById("btn-order").onclick = () => {
+    function renderProfileAndTop() {
+      const orders = loadOrders();
+      const totalStars = orders.reduce((s, x) => s + (x.amount || 0), 0);
+      const totalSpent = orders.reduce((s, x) => s + (x.price || 0), 0);
+
+      document.getElementById("st-count").textContent = String(orders.length);
+      document.getElementById("st-stars").textContent = String(totalStars);
+      document.getElementById("st-spent").textContent = String(totalSpent);
+
+      const hist = document.getElementById("prof-history");
+      hist.innerHTML = orders.length
+        ? orders.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold)">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
+        : `<div class="hint">Заказов пока нет.</div>`;
+
+      const leaders = loadLeaders();
+      const box = document.getElementById("leaders-list");
+      if (!leaders.length) {
+        box.innerHTML = `<div class="panel"><div class="hint">Рейтинг пуст — оформите первый заказ (например, 100 Stars), и покупатель сразу станет №1.</div></div>`;
+        return;
+      }
+      box.innerHTML = leaders.map((l, i) => {
+        const medal = i === 0 ? "👑 1" : i === 1 ? "🥈 2" : i === 2 ? "🥉 3" : `#${i + 1}`;
+        return `<div class="leader-item ${i === 0 ? "top1" : ""}">
+          <div><b>${medal} ${l.name}</b><div class="hint" style="margin:2px 0 0;">Заказов: ${l.orders} • ⭐ ${l.stars}</div></div>
+          <div class="card-price">${fmt(l.spent)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function switchNav(nav) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
+      ["stars", "premium", "wallet", "top", "profile"].forEach((id) => {
+        document.getElementById("view-" + id).classList.toggle("hidden", id !== nav);
+      });
+      const showOrder = nav === "stars" || nav === "premium";
+      document.getElementById("top-controls").classList.toggle("hidden", !showOrder);
+      document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
+      if (showOrder) { mode = nav; updateCheckout(); }
+      renderProfileAndTop();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
+    document.getElementById("btn-wallet").onclick = () => switchNav("wallet");
+
+    // Wallet
+    document.getElementById("card-display").textContent = CARD_NUMBER;
+    document.getElementById("copy-card").onclick = async () => {
+      try { await navigator.clipboard.writeText(CARD_NUMBER); } catch (_) {}
+      alert("Карта скопирована");
+    };
+    const topupInput = document.getElementById("topup-val");
+    const syncTopupLink = () => {
+      const val = parseInt(topupInput.value || "50000", 10) || 50000;
+      document.getElementById("topup-link").href = `https://t.me/${BOT_USERNAME}?start=topup_${val}`;
+    };
+    topupInput.addEventListener("input", syncTopupLink);
+    syncTopupLink();
+
+    // Checkout modal
+    const modal = document.getElementById("modal");
+    document.getElementById("btn-checkout").onclick = () => {
       const o = getOrder();
-      if (!o || !o.username || o.username.includes(" ")) { alert("Введите корректный @username получателя"); return; }
-      saveHistory(o);
+      if (!o || !o.username || o.username.includes(" ")) {
+        alert("Введите корректный @username получателя");
+        return;
+      }
+      recordOrder(o);
       const compact = o.type === "premium" ? `p_${o.months}_${o.price}_${o.username}` : `s_${o.amount}_${o.price}_${o.username}`;
-      document.getElementById("modal-summary").textContent = `${o.title} для @${o.username} — ${fmt(o.price)}`;
-      document.getElementById("modal-deep-link").href = `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
+      document.getElementById("modal-info").textContent = `${o.title} для @${o.username} — ${fmt(o.price)}`;
+      document.getElementById("modal-link").href = `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
       modal.classList.remove("hidden");
 
-      document.getElementById("modal-send-webapp").onclick = () => {
+      document.getElementById("modal-send").onclick = () => {
         if (tg && typeof tg.sendData === "function") {
           tg.sendData(JSON.stringify(o));
           setTimeout(() => tg.close(), 250);
@@ -772,10 +636,9 @@
       alert("Ссылка скопирована: " + link);
     };
 
-    syncBalanceUI();
     renderPackages();
-    renderWalletPanels();
-    updateSummary();
+    renderProfileAndTop();
+    updateCheckout();
   </script>
 </body>
 </html>
