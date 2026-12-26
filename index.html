@@ -3,352 +3,397 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VERO • UZ — Mini App</title>
+  <title>VERO • UZ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #090b10;
-      --surface: #121622;
-      --surface-2: #181d2d;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f6f8fc;
-      --muted: #8e98ad;
-      --gold: #f5b942;
-      --gold-soft: rgba(245, 185, 66, 0.16);
-      --purple: #6c5ce7;
-      --green: #10b981;
-      --danger: #ef4444;
+      --bg-1: #070b14;
+      --bg-2: #0d1628;
+      --glass: rgba(20, 30, 52, 0.58);
+      --glass-2: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f8ff;
+      --muted: #8fa0be;
+      --gold: #f6c453;
+      --gold-2: #ff9d00;
+      --blue: #4f8cff;
+      --purple: #7c5cff;
+      --danger: #ff5d6c;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 14px 14px 96px;
+      padding: 12px 12px 104px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% -10%, rgba(108, 92, 231, 0.22), transparent 45%),
-        radial-gradient(circle at 90% 0%, rgba(245, 185, 66, 0.16), transparent 40%),
-        var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(79, 140, 255, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(246, 196, 83, 0.18), transparent 40%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
     }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app { position: relative; z-index: 1; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shine {
+      0% { transform: translateX(-130%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    @keyframes floatGlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
+    .anim { animation: fadeUp 0.35s cubic-bezier(.22,1,.36,1) both; }
 
-    @keyframes shimmer {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(220%); }
-    }
-
-    .anim-in {
-      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* Top bar */
+    /* Header */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-
-    .brand-wrap {
+    .user-chip {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
-
-    .logo-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f5b942, #ff8a00);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      color: #090b10;
-      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.28);
-      animation: floatGlow 3s ease-in-out infinite;
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f8cff, #7c5cff);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 16px;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: 0 6px 18px rgba(79,140,255,0.35);
     }
+    .u-name { font-size: 14px; font-weight: 800; line-height: 1.15; }
+    .u-id { font-size: 11px; color: var(--muted); }
 
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .rate-pill {
-      background: var(--surface);
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 6px 8px 6px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold);
-      white-space: nowrap;
+    }
+    .plus-btn {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    /* Hero banner */
-    .hero {
+    /* Slider banner */
+    .slider {
       position: relative;
       overflow: hidden;
       border-radius: 18px;
-      padding: 16px;
-      background: linear-gradient(135deg, rgba(108, 92, 231, 0.28), rgba(245, 185, 66, 0.14));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 14px;
-      animation: fadeUp 0.28s ease both;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(135deg, rgba(255,112,67,0.32), rgba(79,140,255,0.25));
+      backdrop-filter: blur(14px);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      min-height: 92px;
     }
-
-    .hero::after {
+    .slider::after {
       content: "";
       position: absolute;
-      top: 0; left: 0;
-      width: 45%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-      animation: shimmer 4.5s infinite;
+      inset: 0 auto 0 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      animation: shine 4.2s infinite;
       pointer-events: none;
     }
-
-    .hero-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #090b10;
-      background: var(--gold);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .hero-title {
-      font-size: 19px;
+    .slide-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
       font-weight: 800;
-      margin: 0 0 4px;
-    }
-
-    .hero-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 12px;
-    }
-
-    .hero-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-hero {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
-
-    .btn-hero.primary {
-      background: var(--gold);
-      color: #090b10;
-      border-color: transparent;
-    }
-
-    .btn-hero:active { transform: scale(0.96); }
-
-    /* Cards & grids */
-    .section-title {
-      font-size: 12px;
-      font-weight: 700;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-      margin: 14px 2px 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
-
-    .pkg-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
-      position: relative;
-    }
-
-    .pkg-card:active { transform: scale(0.96); }
-
-    .pkg-card.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35);
-    }
-
-    .pkg-amt {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .pkg-price {
-      font-size: 13px;
-      color: var(--gold);
-      font-weight: 700;
-      margin-top: 3px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-      margin-top: 10px;
-    }
-
-    .panel label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(246,196,83,0.95);
+      color: #070b14;
       margin-bottom: 6px;
     }
-
-    .panel input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s ease;
+    .slide-title { font-size: 16px; font-weight: 900; margin: 0 0 3px; }
+    .slide-sub { font-size: 12px; color: rgba(255,255,255,0.8); margin: 0; }
+    .dots {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      margin: -4px 0 12px;
     }
-
-    .panel input:focus { border-color: var(--gold); }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.24);
+      transition: all 0.25s ease;
     }
+    .dot.active { width: 18px; background: var(--blue); }
 
-    .hint.err { color: var(--danger); }
-
-    .feature-row {
+    /* Live bar */
+    .live-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--surface);
+      gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 14px;
-      margin-top: 10px;
+      border-radius: 13px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulseDot 1.6s infinite;
     }
 
-    .feature-title { font-size: 14px; font-weight: 700; }
-    .feature-sub { font-size: 12px; color: var(--muted); }
+    /* Quick hero tiles */
+    .tiles-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .tile-big {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .tile-big:active { transform: scale(0.96); }
+    .tile-icon {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 20px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, rgba(246,196,83,0.25), rgba(255,157,0,0.12));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .tile-title { font-size: 15px; font-weight: 800; }
+    .tile-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .pill-btn {
-      border: none;
-      background: var(--purple);
-      color: #fff;
+    /* Packages */
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 2px 8px;
+    }
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .pkg-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .pkg-card:active { transform: scale(0.96); }
+    .pkg-card.active {
+      background: linear-gradient(135deg, rgba(246,196,83,0.24), rgba(255,157,0,0.12));
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(246,196,83,0.22);
+    }
+    .pkg-amt { font-size: 15px; font-weight: 800; }
+    .pkg-price { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .glass-panel label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
       font-weight: 700;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .glass-panel input {
+      width: 100%;
+      background: rgba(5, 9, 18, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .glass-panel input:focus { border-color: var(--gold); }
+    .mini-pill {
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      font-weight: 800;
       font-size: 12px;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 0 13px;
+      border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .hint.err { color: var(--danger); }
+
+    /* Top Podium */
+    .podium {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr 1fr;
+      gap: 8px;
+      align-items: end;
+      margin: 12px 0;
+    }
+    .pod-item {
+      text-align: center;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 6px 10px;
+    }
+    .pod-item.first {
+      background: linear-gradient(180deg, rgba(246,196,83,0.3), rgba(20,30,52,0.75));
+      border-color: rgba(246,196,83,0.65);
+      padding-top: 16px;
+    }
+    .pod-num { font-size: 24px; font-weight: 900; color: var(--gold); }
+    .pod-name { font-size: 12px; font-weight: 800; margin-top: 2px; }
+    .pod-sum { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 7px;
+      font-size: 13px;
     }
 
     /* Checkout bar */
     .checkout-bar {
       position: fixed;
-      left: 0; right: 0; bottom: 64px;
-      background: rgba(18, 22, 34, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
+      left: 10px; right: 10px; bottom: 72px;
+      background: rgba(13, 21, 38, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       z-index: 20;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
-
     .sum-label { font-size: 11px; color: var(--muted); }
-    .sum-val { font-size: 16px; font-weight: 800; color: var(--gold); }
-
+    .sum-val { font-size: 15px; font-weight: 900; color: var(--gold); }
     .btn-order {
+      position: relative;
+      overflow: hidden;
       border: none;
-      background: linear-gradient(135deg, #f5b942, #ff9900);
-      color: #090b10;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 11px 18px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #070b14;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 11px 16px;
       border-radius: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
-
     .btn-order:active { transform: scale(0.96); }
     .btn-order:disabled { opacity: 0.45; }
 
     /* Bottom nav */
     .bottom-nav {
       position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: 64px;
-      background: rgba(9, 11, 16, 0.96);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      left: 10px; right: 10px; bottom: 10px;
+      height: 56px;
+      background: rgba(10, 16, 30, 0.9);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       z-index: 30;
+      padding: 4px;
     }
-
     .nav-item {
       border: none;
       background: transparent;
       color: var(--muted);
+      border-radius: 999px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
+      gap: 2px;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
-
-    .nav-item.active { color: var(--gold); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(79,140,255,0.9), rgba(124,92,255,0.9));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(79,140,255,0.4);
+    }
 
     .hidden { display: none !important; }
 
@@ -357,119 +402,153 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       display: grid;
       place-items: end;
       z-index: 50;
     }
-
     .modal-sheet {
       width: 100%;
-      background: var(--surface);
+      background: #10192c;
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
-      border: 1px solid var(--border);
+      border-top: 1px solid var(--border);
       padding: 18px 16px 26px;
       animation: fadeUp 0.25s ease both;
     }
-
-    .modal-title { font-size: 17px; font-weight: 800; margin: 0 0 6px; }
+    .modal-title { font-size: 17px; font-weight: 900; margin: 0 0 6px; }
     .modal-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
-
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .btn-alt {
+    .modal-btn {
       width: 100%;
+      display: block;
+      text-align: center;
+      text-decoration: none;
       padding: 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: rgba(255,255,255,0.06);
       color: var(--text);
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
+      margin-bottom: 8px;
       cursor: pointer;
-      text-decoration: none;
-      text-align: center;
+    }
+    .modal-btn.primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #070b14;
+      border: none;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand-wrap">
-      <div class="logo-box">V</div>
-      <div>
-        <div class="brand-title">VERO • UZ</div>
-        <div class="brand-sub">Без входа в аккаунт</div>
-      </div>
-    </div>
-    <div class="rate-pill">1 ⭐ = 240 UZS</div>
-  </div>
+  <canvas id="snow-canvas"></canvas>
 
-  <!-- TAB: STARS -->
-  <section id="view-stars" class="anim-in">
-    <div class="hero">
-      <span class="hero-tag">МОМЕНТАЛЬНАЯ ЗАЯВКА</span>
-      <h1 class="hero-title">Telegram Stars и Premium</h1>
-      <p class="hero-desc">Выберите пакет или укажите своё количество от 50 Stars.</p>
-      <div class="hero-actions">
-        <button class="btn-hero primary" id="hero-stars">⭐ Stars</button>
-        <button class="btn-hero" id="hero-premium">💎 Premium</button>
+  <div class="app">
+    <div class="topbar">
+      <div class="user-chip">
+        <div class="avatar" id="avatar">V</div>
+        <div>
+          <div class="u-name" id="u-name">VERO • UZ</div>
+          <div class="u-id" id="u-id">1 ⭐ = 240 UZS</div>
+        </div>
+      </div>
+      <div class="balance-pill">
+        <span>240 UZS</span>
+        <button class="plus-btn" id="btn-top-stars">+</button>
       </div>
     </div>
 
-    <div class="section-title">Пакеты Telegram Stars</div>
-    <div class="grid" id="stars-grid"></div>
-
-    <div class="panel">
-      <label for="custom-stars">Своё количество Stars (от 50, расчёт 240 UZS)</label>
-      <input id="custom-stars" type="number" min="50" step="1" placeholder="Например: 55, 75, 120..." />
-      <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
-    </div>
-  </section>
-
-  <!-- TAB: PREMIUM -->
-  <section id="view-premium" class="hidden anim-in">
-    <div class="section-title">Telegram Premium (без входа)</div>
-    <div class="grid" id="premium-grid" style="grid-template-columns: 1fr;"></div>
-  </section>
-
-  <!-- TAB: REFERRAL -->
-  <section id="view-ref" class="hidden anim-in">
-    <div class="hero">
-      <span class="hero-tag">ПАРТНЁРКА</span>
-      <h2 class="hero-title">Зовите друзей в VERO • UZ</h2>
-      <p class="hero-desc">Делитесь ссылкой на магазин и получайте бонусы с заказов.</p>
-      <button class="btn-hero primary" style="width:100%" id="copy-ref">Скопировать ссылку на бота</button>
-    </div>
-    <div class="feature-row">
-      <div>
-        <div class="feature-title">NFT и кастомные объёмы</div>
-        <div class="feature-sub">Обсуждаются напрямую с менеджером</div>
+    <!-- HOME / STARS -->
+    <section id="view-stars" class="anim">
+      <div class="slider" id="promo-slider">
+        <span class="slide-tag" id="slide-tag">❄ АКЦИЯ</span>
+        <h2 class="slide-title" id="slide-title">До Нового года 4 дня!</h2>
+        <p class="slide-sub" id="slide-sub">Подарите близким Stars или Premium без входа в аккаунт.</p>
       </div>
-      <a class="pill-btn" id="manager-link" href="https://t.me/nmtllv" target="_blank">Написать</a>
-    </div>
-  </section>
+      <div class="dots" id="slider-dots"></div>
 
-  <!-- TAB: PROFILE -->
-  <section id="view-profile" class="hidden anim-in">
-    <div class="panel">
-      <div class="feature-title" id="profile-name">Покупатель</div>
-      <div class="feature-sub" id="profile-id">Telegram ID: —</div>
-    </div>
-    <div class="section-title">Последние заказы (локально)</div>
-    <div id="history-list" class="panel">
-      <div class="hint">Пока заказов нет.</div>
-    </div>
-  </section>
+      <div class="live-bar">
+        <div><span class="live-dot"></span><b>LIVE</b> • Приём заявок 24/7</div>
+        <span style="color:var(--gold);font-weight:800;">от 50 ⭐</span>
+      </div>
 
-  <!-- RECIPIENT -->
-  <div class="panel" id="recipient-panel">
-    <label for="username">@username получателя</label>
-    <input id="username" type="text" placeholder="@durov" autocomplete="off" />
-    <div class="hint">Укажите никнейм без ошибок.</div>
+      <div class="tiles-2">
+        <div class="tile-big" id="go-stars">
+          <div class="tile-icon">⭐</div>
+          <div class="tile-title">Stars</div>
+          <div class="tile-sub">Пакеты и своё число</div>
+        </div>
+        <div class="tile-big" id="go-premium">
+          <div class="tile-icon">💎</div>
+          <div class="tile-title">Premium</div>
+          <div class="tile-sub">3, 6 и 12 месяцев</div>
+        </div>
+      </div>
+
+      <div class="section-title">Пакеты Telegram Stars</div>
+      <div class="pkg-grid" id="stars-grid"></div>
+
+      <div class="glass-panel">
+        <label for="custom-stars">Своё количество Stars (от 50, по 240 UZS)</label>
+        <input id="custom-stars" type="number" min="50" step="1" placeholder="Например: 55, 75, 120..." />
+        <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
+      </div>
+    </section>
+
+    <!-- PREMIUM -->
+    <section id="view-premium" class="hidden anim">
+      <div class="section-title">Telegram Premium (без входа)</div>
+      <div class="pkg-grid" id="premium-grid" style="grid-template-columns:1fr;"></div>
+    </section>
+
+    <!-- TOP -->
+    <section id="view-top" class="hidden anim">
+      <div class="section-title">Топ покупателей</div>
+      <div class="podium">
+        <div class="pod-item">
+          <div class="pod-num">2</div>
+          <div class="pod-name">Sardor</div>
+          <div class="pod-sum">137 750 UZS</div>
+        </div>
+        <div class="pod-item first">
+          <div style="font-size:20px;">👑</div>
+          <div class="pod-num">1</div>
+          <div class="pod-name">Mahmud</div>
+          <div class="pod-sum">209 000 UZS</div>
+        </div>
+        <div class="pod-item">
+          <div class="pod-num">3</div>
+          <div class="pod-name">Diyor</div>
+          <div class="pod-sum">104 500 UZS</div>
+        </div>
+      </div>
+      <div class="top-row"><span>4. Kayumov</span><b style="color:var(--gold)">60 800 UZS</b></div>
+      <div class="top-row"><span>5. Yusufjonov</span><b style="color:var(--gold)">57 000 UZS</b></div>
+      <div class="top-row"><span>6. Saman</span><b style="color:var(--gold)">47 500 UZS</b></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="view-profile" class="hidden anim">
+      <div class="glass-panel">
+        <div class="tile-title" id="prof-name">Покупатель</div>
+        <div class="tile-sub" id="prof-id">ID: —</div>
+      </div>
+      <div class="section-title">Последние заказы (на этом устройстве)</div>
+      <div class="glass-panel" id="history-box"><div class="hint">Пока заказов нет.</div></div>
+      <div class="glass-panel">
+        <div class="tile-title" style="margin-bottom:6px;">Реферальная ссылка</div>
+        <button class="modal-btn primary" style="margin:0;" id="copy-ref">Скопировать ссылку на бота</button>
+      </div>
+    </section>
+
+    <!-- RECIPIENT -->
+    <div class="glass-panel" id="recipient-panel">
+      <label for="username">@username получателя</label>
+      <div class="input-row">
+        <input id="username" type="text" placeholder="@durov" autocomplete="off" />
+        <button class="mini-pill" id="btn-self">себе</button>
+      </div>
+    </div>
   </div>
 
   <!-- CHECKOUT BAR -->
@@ -478,49 +557,105 @@
       <div class="sum-label" id="sum-label">50 Stars</div>
       <div class="sum-val" id="sum-val">13 000 UZS</div>
     </div>
-    <button class="btn-order" id="btn-order">Оформить заказ</button>
+    <button class="btn-order" id="btn-order">Оформить</button>
   </div>
 
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-nav="stars">⭐<span>Stars</span></button>
     <button class="nav-item" data-nav="premium">💎<span>Premium</span></button>
-    <button class="nav-item" data-nav="ref">🎁<span>Бонусы</span></button>
+    <button class="nav-item" data-nav="top">🏆<span>Топ</span></button>
     <button class="nav-item" data-nav="profile">👤<span>Профиль</span></button>
   </nav>
 
-  <!-- FALLBACK MODAL -->
+  <!-- MODAL -->
   <div class="modal-backdrop hidden" id="order-modal">
     <div class="modal-sheet">
-      <h3 class="modal-title">Отправка заказа в бота</h3>
+      <h3 class="modal-title">Отправка заказа</h3>
       <p class="modal-sub" id="modal-summary"></p>
-      <div class="modal-actions">
-        <button class="btn-hero primary" id="modal-send-webapp">Отправить через Mini App (sendData)</button>
-        <a class="btn-alt" id="modal-deep-link" href="#">Открыть заказ в боте (надёжный способ)</a>
-        <button class="btn-alt" id="modal-close">Закрыть</button>
-      </div>
+      <a class="modal-btn primary" id="modal-deep-link" href="#">Открыть заказ в боте (надёжно)</a>
+      <button class="modal-btn" id="modal-send-webapp">Отправить через Mini App</button>
+      <button class="modal-btn" id="modal-close">Закрыть</button>
     </div>
   </div>
 
   <script>
-    // ЗАМЕНИ НА ЮЗЕРНЕЙМ ТВОЕГО БОТА (без @)
-    const BOT_USERNAME = "vero_stars_bot";
+    const BOT_USERNAME = "vero_stars_bot"; // <-- впиши юзернейм своего бота без @
     const STAR_RATE = 240;
 
+    // Snow animation
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.2 + 0.6,
+        s: Math.random() * 0.7 + 0.3,
+        d: Math.random() * 0.6 - 0.3,
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      flakes.forEach((f) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0;
+        if (f.x < 0) f.x = w;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    resize(); drawSnow();
+    window.addEventListener("resize", resize);
+
+    // Promo slider
+    const SLIDES = [
+      { tag: "❄ АКЦИЯ", title: "До Нового года 4 дня!", sub: "Подарите близким Stars или Premium без входа." },
+      { tag: "⚡ БЫСТРО", title: "Заказ за 30 секунд", sub: "Выбираете пакет — бот сразу присылает реквизиты." },
+      { tag: "💎 ВЫГОДНО", title: "1 Stars = 240 UZS", sub: "Своё количество доступно от 50 Stars." },
+    ];
+    let slideIdx = 0;
+    const dotsBox = document.getElementById("slider-dots");
+    function renderSlide() {
+      const s = SLIDES[slideIdx];
+      document.getElementById("slide-tag").textContent = s.tag;
+      document.getElementById("slide-title").textContent = s.title;
+      document.getElementById("slide-sub").textContent = s.sub;
+      dotsBox.innerHTML = SLIDES.map((_, i) => `<span class="dot ${i === slideIdx ? "active" : ""}"></span>`).join("");
+    }
+    renderSlide();
+    setInterval(() => { slideIdx = (slideIdx + 1) % SLIDES.length; renderSlide(); }, 4000);
+
+    // Telegram WebApp user
     const tg = window.Telegram?.WebApp;
+    let myUsername = "";
     if (tg) {
       tg.ready();
       tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        document.getElementById("profile-name").textContent =
-          [u.first_name, u.last_name].filter(Boolean).join(" ") || "Покупатель";
-        document.getElementById("profile-id").textContent =
-          `Telegram ID: ${u.id}${u.username ? " • @" + u.username : ""}`;
-        const unameInput = document.getElementById("username");
-        if (u.username && !unameInput.value) unameInput.value = "@" + u.username;
+        const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Покупатель";
+        myUsername = u.username || "";
+        document.getElementById("avatar").textContent = (u.first_name || "V")[0].toUpperCase();
+        document.getElementById("u-name").textContent = name;
+        document.getElementById("u-id").textContent = `ID: ${u.id}`;
+        document.getElementById("prof-name").textContent = name;
+        document.getElementById("prof-id").textContent = `ID: ${u.id}${u.username ? " • @" + u.username : ""}`;
+        if (u.username) document.getElementById("username").value = "@" + u.username;
       }
     }
+
+    document.getElementById("btn-self").onclick = () => {
+      if (myUsername) document.getElementById("username").value = "@" + myUsername;
+    };
 
     const STARS_PACKAGES = [
       { amount: 50, price: 13000 },
@@ -532,12 +667,9 @@
       { amount: 350, price: 85000 },
       { amount: 400, price: 95000 },
       { amount: 500, price: 122000 },
-      { amount: 550, price: 134000 },
-      { amount: 600, price: 144000 },
       { amount: 650, price: 155000 },
       { amount: 1000, price: 230000 },
     ];
-
     const PREMIUM_PACKAGES = [
       { months: 3, label: "3 месяца", price: 175000 },
       { months: 6, label: "6 месяцев", price: 250000 },
@@ -575,19 +707,14 @@
       pGrid.innerHTML = "";
       PREMIUM_PACKAGES.forEach((p) => {
         const div = document.createElement("div");
-        const active = selectedPremium.months === p.months;
-        div.className = "pkg-card" + (active ? " active" : "");
+        div.className = "pkg-card" + (selectedPremium.months === p.months ? " active" : "");
         div.innerHTML = `<div class="pkg-amt">💎 ${p.label}</div><div class="pkg-price">${fmt(p.price)}</div>`;
-        div.onclick = () => {
-          selectedPremium = p;
-          renderPackages();
-          updateSummary();
-        };
+        div.onclick = () => { selectedPremium = p; renderPackages(); updateSummary(); };
         pGrid.appendChild(div);
       });
     }
 
-    function getOrderData() {
+    function getOrder() {
       const username = document.getElementById("username").value.trim().replace(/^@+/, "");
       if (mode === "stars") {
         const amount = customStars !== null ? customStars : selectedStar.amount;
@@ -607,42 +734,34 @@
     }
 
     function updateSummary() {
-      const order = getOrderData();
+      const o = getOrder();
       const btn = document.getElementById("btn-order");
-      if (!order) {
+      if (!o) {
         document.getElementById("sum-label").textContent = "Минимум 50 Stars";
         document.getElementById("sum-val").textContent = "—";
         btn.disabled = true;
         return;
       }
       btn.disabled = false;
-      document.getElementById("sum-label").textContent = order.title;
-      document.getElementById("sum-val").textContent = fmt(order.price);
+      document.getElementById("sum-label").textContent = o.title;
+      document.getElementById("sum-val").textContent = fmt(o.price);
     }
 
     function switchNav(nav) {
-      document.querySelectorAll(".nav-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.nav === nav);
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
+      ["stars", "premium", "top", "profile"].forEach((id) => {
+        document.getElementById("view-" + id).classList.toggle("hidden", id !== nav);
       });
-      document.getElementById("view-stars").classList.toggle("hidden", nav !== "stars");
-      document.getElementById("view-premium").classList.toggle("hidden", nav !== "premium");
-      document.getElementById("view-ref").classList.toggle("hidden", nav !== "ref");
-      document.getElementById("view-profile").classList.toggle("hidden", nav !== "profile");
-
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("recipient-panel").classList.toggle("hidden", !showOrder);
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
-      if (showOrder) {
-        mode = nav;
-        updateSummary();
-      }
+      if (showOrder) { mode = nav; updateSummary(); }
     }
 
-    document.querySelectorAll(".nav-item").forEach((el) => {
-      el.onclick = () => switchNav(el.dataset.nav);
-    });
-    document.getElementById("hero-stars").onclick = () => switchNav("stars");
-    document.getElementById("hero-premium").onclick = () => switchNav("premium");
+    document.querySelectorAll(".nav-item").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
+    document.getElementById("go-stars").onclick = () => switchNav("stars");
+    document.getElementById("go-premium").onclick = () => switchNav("premium");
+    document.getElementById("btn-top-stars").onclick = () => switchNav("stars");
 
     document.getElementById("custom-stars").addEventListener("input", (e) => {
       const hint = document.getElementById("custom-hint");
@@ -665,22 +784,18 @@
       updateSummary();
     });
 
-    function saveLocalOrder(order) {
+    function saveHistory(o) {
       const list = JSON.parse(localStorage.getItem("vero_orders") || "[]");
-      list.unshift({ ...order, date: new Date().toLocaleString("ru-RU") });
+      list.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
       localStorage.setItem("vero_orders", JSON.stringify(list.slice(0, 10)));
       renderHistory();
     }
-
     function renderHistory() {
       const list = JSON.parse(localStorage.getItem("vero_orders") || "[]");
-      const box = document.getElementById("history-list");
-      if (!list.length) {
-        box.innerHTML = `<div class="hint">Пока заказов нет.</div>`;
-        return;
-      }
+      const box = document.getElementById("history-box");
+      if (!list.length) { box.innerHTML = `<div class="hint">Пока заказов нет.</div>`; return; }
       box.innerHTML = list.map((o) =>
-        `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;">
           <b>${o.title}</b> → @${o.username} • <span style="color:var(--gold)">${fmt(o.price)}</span>
           <div class="hint">${o.date}</div>
         </div>`
@@ -689,33 +804,27 @@
 
     const modal = document.getElementById("order-modal");
     document.getElementById("btn-order").onclick = () => {
-      const order = getOrderData();
-      if (!order || !order.username || order.username.includes(" ")) {
+      const o = getOrder();
+      if (!o || !o.username || o.username.includes(" ")) {
         alert("Введите корректный @username получателя");
         return;
       }
-      saveLocalOrder(order);
-
-      const compact = order.type === "premium"
-        ? `p_${order.months}_${order.price}_${order.username}`
-        : `s_${order.amount}_${order.price}_${order.username}`;
-
-      document.getElementById("modal-summary").textContent =
-        `${order.title} для @${order.username} — ${fmt(order.price)}`;
-      document.getElementById("modal-deep-link").href =
-        `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
+      saveHistory(o);
+      const compact = o.type === "premium"
+        ? `p_${o.months}_${o.price}_${o.username}`
+        : `s_${o.amount}_${o.price}_${o.username}`;
+      document.getElementById("modal-summary").textContent = `${o.title} для @${o.username} — ${fmt(o.price)}`;
+      document.getElementById("modal-deep-link").href = `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
       modal.classList.remove("hidden");
 
       document.getElementById("modal-send-webapp").onclick = () => {
         if (tg && typeof tg.sendData === "function") {
-          tg.sendData(JSON.stringify(order));
+          tg.sendData(JSON.stringify(o));
           setTimeout(() => tg.close(), 250);
         }
       };
     };
-
     document.getElementById("modal-close").onclick = () => modal.classList.add("hidden");
-
     document.getElementById("copy-ref").onclick = async () => {
       const link = `https://t.me/${BOT_USERNAME}`;
       try { await navigator.clipboard.writeText(link); } catch (_) {}
