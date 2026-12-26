@@ -9,7 +9,7 @@
     :root {
       --bg-1: #050912;
       --bg-2: #0c172d;
-      --glass: rgba(18, 30, 54, 0.72);
+      --glass: rgba(18, 30, 54, 0.74);
       --border: rgba(255, 255, 255, 0.14);
       --text: #f6f9ff;
       --muted: #98a9c8;
@@ -61,19 +61,19 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 10px;
     }
-    .user-chip { display: flex; align-items: center; gap: 9px; }
+    .user-chip { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .avatar {
-      width: 42px; height: 42px; border-radius: 50%;
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
       background: linear-gradient(135deg, var(--blue), var(--purple));
       display: grid; place-items: center; font-weight: 900; font-size: 17px;
       border: 1.5px solid rgba(255,255,255,0.32);
       box-shadow: 0 8px 20px rgba(79,140,255,0.35);
     }
-    .u-name { font-size: 14px; font-weight: 800; }
+    .u-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .u-id { font-size: 11px; color: var(--muted); }
 
     .balance-pill {
-      display: flex; align-items: center; gap: 7px;
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
       background: var(--glass); backdrop-filter: blur(14px);
       border: 1px solid rgba(247,198,82,0.52);
       border-radius: 999px; padding: 6px 8px 6px 13px;
@@ -97,14 +97,14 @@
     }
     .row { display: flex; gap: 8px; }
     input {
-      width: 100%; background: rgba(5, 9, 18, 0.84);
+      width: 100%; min-width: 0; background: rgba(5, 9, 18, 0.84);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; color: var(--text); font-size: 15px; outline: none;
     }
     input:focus { border-color: var(--gold); }
 
     .btn-self {
-      border: none; border-radius: 12px; padding: 0 16px;
+      border: none; border-radius: 12px; padding: 0 16px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--blue), var(--purple));
       color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
@@ -112,25 +112,6 @@
 
     .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .hint.err { color: var(--danger); }
-
-    /* Animated Recipient Preview */
-    .user-preview {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-top: 10px; padding: 10px 12px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(79,140,255,0.18), rgba(124,92,255,0.14));
-      border: 1px solid rgba(79,140,255,0.45);
-      animation: fadeUp 0.22s ease both;
-    }
-    .up-left { display: flex; align-items: center; gap: 10px; }
-    .up-ava {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13; font-weight: 900; display: grid; place-items: center; font-size: 15px;
-    }
-    .up-badge {
-      font-size: 11px; font-weight: 800; color: #4ade80;
-      background: rgba(34,197,94,0.16); padding: 4px 9px; border-radius: 999px;
-    }
 
     /* Slider */
     .slider {
@@ -178,7 +159,7 @@
       box-shadow: 0 0 18px rgba(247,198,82,0.22);
     }
     .card-title { font-size: 16px; font-weight: 900; }
-    .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; }
+    .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; white-space: nowrap; }
 
     /* Stats & Wallet */
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -186,7 +167,7 @@
       background: var(--glass); border: 1px solid var(--border);
       border-radius: 15px; padding: 10px; text-align: center;
     }
-    .stat-val { font-size: 16px; font-weight: 900; color: var(--gold); }
+    .stat-val { font-size: 15px; font-weight: 900; color: var(--gold); }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
     .wallet-card {
@@ -205,6 +186,10 @@
       border-color: rgba(247,198,82,0.78);
       background: linear-gradient(135deg, rgba(247,198,82,0.26), rgba(18,30,54,0.85));
     }
+    .leader-name {
+      font-weight: 800; font-size: 13px;
+      overflow-wrap: anywhere;
+    }
 
     /* Checkout bar */
     .checkout {
@@ -215,7 +200,7 @@
       z-index: 20; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
     }
     .btn-order {
-      border: none; border-radius: 14px; padding: 14px 24px;
+      border: none; border-radius: 14px; padding: 14px 24px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
       color: #060a13; font-weight: 900; font-size: 15px; cursor: pointer;
     }
@@ -250,11 +235,16 @@
       width: 100%; background: #0e172b; border-top-left-radius: 24px; border-top-right-radius: 24px;
       border-top: 1px solid var(--border); padding: 18px 16px 28px; animation: fadeUp 0.2s ease both;
     }
+    .summary-box {
+      background: rgba(5, 9, 18, 0.72); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin: 10px 0 12px; font-size: 13px;
+      line-height: 1.55; overflow-wrap: anywhere;
+    }
     .m-btn {
       width: 100%; display: block; text-align: center; text-decoration: none;
       border-radius: 13px; padding: 14px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.07); color: var(--text);
-      font-weight: 800; font-size: 14px; margin-top: 8px; cursor: pointer;
+      font-weight: 800; font-size: 15px; margin-top: 8px; cursor: pointer;
     }
     .m-btn.primary {
       background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #060a13; border: none;
@@ -287,16 +277,6 @@
           <input id="username-stars" type="text" placeholder="@nmtllv" autocomplete="off" />
           <button class="btn-self" data-self="username-stars" type="button">себе</button>
         </div>
-        <div class="user-preview hidden" id="prev-stars">
-          <div class="up-left">
-            <div class="up-ava" id="ava-stars">N</div>
-            <div>
-              <div style="font-weight:900;font-size:14px;" id="name-stars">NMTLLV</div>
-              <div style="font-size:11px;color:var(--muted);" id="tag-stars">@nmtllv</div>
-            </div>
-          </div>
-          <span class="up-badge">✓ Найден</span>
-        </div>
         <div class="hint" id="hint-stars">Нажмите «себе», чтобы подставить ваш никнейм.</div>
 
         <label class="label" for="custom-stars" style="margin-top:10px;">Своё количество Stars (от 50, по 240 UZS)</label>
@@ -326,16 +306,6 @@
         <div class="row">
           <input id="username-premium" type="text" placeholder="@nmtllv" autocomplete="off" />
           <button class="btn-self" data-self="username-premium" type="button">себе</button>
-        </div>
-        <div class="user-preview hidden" id="prev-prem">
-          <div class="up-left">
-            <div class="up-ava" id="ava-prem">N</div>
-            <div>
-              <div style="font-weight:900;font-size:14px;" id="name-prem">NMTLLV</div>
-              <div style="font-size:11px;color:var(--muted);" id="tag-prem">@nmtllv</div>
-            </div>
-          </div>
-          <span class="up-badge">✓ Найден</span>
         </div>
         <div class="hint" id="hint-premium">Нажмите «себе», чтобы подставить ваш никнейм.</div>
       </div>
@@ -405,8 +375,8 @@
   <!-- MODAL -->
   <div class="modal hidden" id="modal">
     <div class="sheet">
-      <div class="card-title">Отправка заказа</div>
-      <div class="u-id" id="modal-info" style="margin:6px 0 12px;"></div>
+      <div class="card-title">Оплата заказа</div>
+      <div class="summary-box" id="modal-info"></div>
       <a class="m-btn primary" id="modal-link" href="#">Открыть заказ в боте</a>
       <button class="m-btn" id="modal-close" type="button">Закрыть</button>
     </div>
@@ -483,35 +453,15 @@
 
     const inputStars = document.getElementById("username-stars");
     const inputPrem = document.getElementById("username-premium");
-
-    function updatePreviews() {
-      [
-        ["username-stars", "prev-stars", "ava-stars", "name-stars", "tag-stars"],
-        ["username-premium", "prev-prem", "ava-prem", "name-prem", "tag-prem"],
-      ].forEach(([inId, prId, avId, nmId, tgId]) => {
-        const raw = document.getElementById(inId).value.trim().replace(/^@+/, "");
-        const pr = document.getElementById(prId);
-        if (raw.length >= 2) {
-          pr.classList.remove("hidden");
-          document.getElementById(avId).textContent = raw[0].toUpperCase();
-          document.getElementById(nmId).textContent = raw.toUpperCase();
-          document.getElementById(tgId).textContent = "@" + raw;
-        } else {
-          pr.classList.add("hidden");
-        }
-      });
-    }
-
     if (detectedUsername) {
       inputStars.value = "@" + detectedUsername;
       inputPrem.value = "@" + detectedUsername;
       document.getElementById("hint-stars").textContent = `Ваш никнейм: @${detectedUsername}`;
       document.getElementById("hint-premium").textContent = `Ваш никнейм: @${detectedUsername}`;
-      updatePreviews();
     }
 
-    inputStars.addEventListener("input", () => { inputPrem.value = inputStars.value; updatePreviews(); });
-    inputPrem.addEventListener("input", () => { inputStars.value = inputPrem.value; updatePreviews(); });
+    inputStars.addEventListener("input", () => { inputPrem.value = inputStars.value; });
+    inputPrem.addEventListener("input", () => { inputStars.value = inputPrem.value; });
 
     document.querySelectorAll("[data-self]").forEach((btn) => {
       btn.onclick = () => {
@@ -527,7 +477,6 @@
           inputPrem.value = "@" + uname;
           hint.textContent = `Подставлено: @${uname}`;
           hint.className = "hint";
-          updatePreviews();
         } else {
           hint.textContent = "Введите @username в поле и нажмите «себе».";
           hint.className = "hint err";
@@ -653,19 +602,19 @@
 
       const hist = document.getElementById("prof-history");
       hist.innerHTML = orders.length
-        ? orders.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold)">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
+        ? orders.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
         : `<div class="hint">Заказов пока нет.</div>`;
 
       const leaders = loadLeaders();
       const box = document.getElementById("leaders-list");
       if (!leaders.length) {
-        box.innerHTML = `<div class="panel"><div class="hint">Рейтинг пуст — оформите первый заказ (например, 100 Stars), и покупатель станет №1.</div></div>`;
+        box.innerHTML = `<div class="panel"><div class="hint">Рейтинг пуст — оформите первый заказ, и покупатель станет №1.</div></div>`;
         return;
       }
       box.innerHTML = leaders.map((l, i) => {
         const medal = i === 0 ? "👑 1" : i === 1 ? "🥈 2" : i === 2 ? "🥉 3" : `#${i + 1}`;
         return `<div class="leader-item ${i === 0 ? "top1" : ""}">
-          <div><b>${medal} ${l.name}</b><div class="hint" style="margin:2px 0 0;">Заказов: ${l.orders} • ⭐ ${l.stars}</div></div>
+          <div style="min-width:0;"><div class="leader-name">${medal} ${l.name}</div><div class="hint" style="margin:2px 0 0;">Заказов: ${l.orders} • ⭐ ${l.stars}</div></div>
           <div class="card-price">${fmt(l.spent)}</div>
         </div>`;
       }).join("");
@@ -704,7 +653,11 @@
       }
       recordOrder(o);
       const compact = o.type === "premium" ? `p_${o.months}_${o.price}_${o.username}` : `s_${o.amount}_${o.price}_${o.username}`;
-      document.getElementById("modal-info").textContent = `${o.title} для @${o.username} — ${fmt(o.price)}`;
+      document.getElementById("modal-info").innerHTML =
+        `<b>Товар:</b> ${o.title}<br>` +
+        `<b>Получатель:</b> @${o.username}<br>` +
+        `<b>Сумма:</b> <span style="color:var(--gold);font-weight:900;">${fmt(o.price)}</span><br>` +
+        `<b>Реквизиты и чек:</b> откроются в боте после нажатия кнопки ниже.`;
       document.getElementById("modal-link").href = `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
       modal.classList.remove("hidden");
     };
