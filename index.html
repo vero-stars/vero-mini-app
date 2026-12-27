@@ -820,6 +820,39 @@
 
     renderPackages();
     applyLang();
+       function haptic(type = "light") {
+      const hf = window.Telegram?.WebApp?.HapticFeedback;
+      if (!hf) return;
+      try {
+        if (type === "success" || type === "error" || type === "warning") {
+          hf.notificationOccurred(type);
+        } else if (type === "selection") {
+          hf.selectionChanged();
+        } else {
+          hf.impactOccurred(type);
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const target = e.target.closest("button, .card, .mode-card, .amt-chip, .balance-pill, .nav-btn");
+        if (!target || target.disabled) return;
+        if (target.id === "btn-checkout") {
+          haptic("medium");
+        } else if (
+          target.classList.contains("nav-btn") ||
+          target.classList.contains("card") ||
+          target.classList.contains("amt-chip")
+        ) {
+          haptic("selection");
+        } else {
+          haptic("light");
+        }
+      },
+      { passive: true }
+    );
   </script>
 </body>
 </html>
