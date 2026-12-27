@@ -17,7 +17,6 @@
       --gold-2: #ff9500;
       --blue: #4f8cff;
       --purple: #7c5cff;
-      --ok: #22c55e;
       --danger: #ff5d6c;
     }
 
@@ -48,7 +47,6 @@
     }
     .anim { animation: fadeUp 0.22s cubic-bezier(.22,1,.36,1) both; }
 
-    /* Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 10px;
@@ -76,7 +74,6 @@
       color: #fff; font-weight: 900; font-size: 16px; line-height: 1; cursor: pointer;
     }
 
-    /* Panels */
     .panel {
       background: var(--glass); backdrop-filter: blur(16px);
       border: 1px solid var(--border); border-radius: 18px;
@@ -116,7 +113,6 @@
     .card-title { font-size: 15px; font-weight: 900; }
     .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; white-space: nowrap; }
 
-    /* Wallet */
     .wallet-hero {
       border-radius: 20px; padding: 16px; margin-bottom: 10px;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
@@ -149,14 +145,7 @@
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       background: rgba(247,198,82,0.18); color: var(--gold); font-weight: 900; font-size: 12px;
     }
-    .btn-bot-receipt {
-      display: block; width: 100%; text-align: center; text-decoration: none;
-      margin-top: 10px; padding: 13px; border-radius: 13px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13; font-weight: 900; font-size: 14px;
-    }
 
-    /* Profile */
     .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .lang-btn {
       border: 1px solid var(--border); background: rgba(5,9,18,0.7);
@@ -181,7 +170,6 @@
     .stat-val { font-size: 15px; font-weight: 900; color: var(--gold); }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    /* Receipt toast */
     .receipt-toast {
       position: fixed; left: 12px; right: 12px; top: 12px; z-index: 60;
       background: rgba(15, 27, 48, 0.96); border: 1px solid rgba(247,198,82,0.65);
@@ -189,7 +177,6 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.5); animation: fadeUp 0.2s ease both;
     }
 
-    /* Checkout bar */
     .checkout {
       position: fixed; left: 10px; right: 10px; bottom: 88px;
       background: rgba(9, 16, 31, 0.96); backdrop-filter: blur(18px);
@@ -204,7 +191,6 @@
     }
     .btn-order:disabled { opacity: 0.45; }
 
-    /* Bottom Nav */
     .nav {
       position: fixed; left: 10px; right: 10px; bottom: 10px; height: 70px;
       background: rgba(8, 14, 28, 0.96); backdrop-filter: blur(22px);
@@ -244,7 +230,6 @@
       </div>
     </div>
 
-    <!-- STARS -->
     <section id="view-stars" class="anim">
       <div class="panel">
         <label class="label" id="lbl-who" for="username-stars">Кому отправляем (@username)</label>
@@ -259,7 +244,6 @@
       <div class="grid-2" id="stars-grid"></div>
     </section>
 
-    <!-- PREMIUM -->
     <section id="view-premium" class="hidden anim">
       <div class="panel">
         <label class="label" id="lbl-who-p" for="username-premium">Кому отправляем Premium (@username)</label>
@@ -271,7 +255,6 @@
       <div id="premium-grid" style="display:grid;gap:8px;"></div>
     </section>
 
-    <!-- WALLET (реквизиты + отправка чека в бот, без автопополнения) -->
     <section id="view-wallet" class="hidden anim">
       <div class="wallet-hero">
         <div style="font-size:11px;font-weight:900;opacity:.8;" id="lbl-bal">БАЛАНС</div>
@@ -303,14 +286,12 @@
             </div>
             <button class="copy-mini" id="copy-card" type="button">Копировать</button>
           </div>
-          <div class="hint" id="req-note">Переведите точную сумму и отправьте скриншот чека в бот. Баланс обновит админ после проверки.</div>
-          <a class="btn-bot-receipt" id="btn-send-receipt" href="#">Отправить чек в VERO • STARS</a>
-          <button class="copy-mini" style="width:100%;margin-top:8px;padding:10px;" id="btn-cancel-pay" type="button">Отмена</button>
+          <div class="hint" id="req-note">Скопируйте реквизиты и переведите точную сумму. Чек отправьте в чат бота — после проверки баланс пополнится.</div>
+          <button class="copy-mini" style="width:100%;margin-top:10px;padding:11px;" id="btn-cancel-pay" type="button">Отмена</button>
         </div>
       </div>
     </section>
 
-    <!-- TOP (пусто пока бот не работает) -->
     <section id="view-top" class="hidden anim">
       <div class="label" id="lbl-top">Топ покупателей</div>
       <div class="panel" id="top-empty">
@@ -318,7 +299,6 @@
       </div>
     </section>
 
-    <!-- PROFILE -->
     <section id="view-profile" class="hidden anim">
       <div class="panel">
         <div class="card-title" id="prof-name">VERO • STARS</div>
@@ -356,7 +336,6 @@
     </section>
   </div>
 
-  <!-- CHECKOUT -->
   <div class="checkout" id="checkout-bar">
     <div>
       <div class="u-id" id="sum-title">50 Stars</div>
@@ -365,7 +344,6 @@
     <button class="btn-order" id="btn-checkout" type="button">Оформить</button>
   </div>
 
-  <!-- NAV -->
   <nav class="nav">
     <button class="nav-btn active" data-nav="stars" type="button"><span>⭐</span><span id="nav-stars">Stars</span></button>
     <button class="nav-btn" data-nav="premium" type="button"><span>💎</span><span>Premium</span></button>
@@ -384,47 +362,46 @@
         min: "Минимум — 50 Stars.", bal: "БАЛАНС", topup: "Пополнение баланса",
         showReq: "Показать реквизиты", reqTitle: "Реквизиты для оплаты", sumPay: "Сумма", card: "Карта",
         copy: "Копировать",
-        reqNote: "Переведите точную сумму и отправьте скриншот чека в бот. Баланс обновит админ после проверки.",
-        sendReceipt: "Отправить чек в VERO • STARS",
+        reqNote: "Скопируйте реквизиты и переведите точную сумму. Чек отправьте в чат бота — после проверки баланс пополнится.",
         cancel: "Отмена", top: "Топ покупателей",
         topEmpty: "Таблица пока пуста — бот ещё не подключён.", lang: "Язык",
         ref: "Реферальная программа • 5%", refTxt: "Получайте 5% бонус с покупок друга.",
         ord: "Заказов", hist: "История заказов", histEmpty: "Заказов пока нет.",
         checkout: "Оформить", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
-        receiptOrder: (t, u, s) => `✓ Заявка создана: ${t} → @${u} (${s}). Отправьте чек в VERO • STARS.`,
+        copied: (x) => `✓ Скопировано: ${x}`,
+        orderSaved: (t, u, s) => `✓ Заявка сохранена: ${t} → @${u} (${s}).`,
       },
       uz: {
         who: "Kimga yuboramiz (@username)", self: "o'zimga", custom: "Boshqa miqdor (50 dan, 240 UZS)",
         min: "Minimum — 50 Stars.", bal: "BALANS", topup: "Hisobni to'ldirish",
         showReq: "Rekvizitlarni ko'rsatish", reqTitle: "To'lov rekvizitlari", sumPay: "Summa", card: "Karta",
         copy: "Nusxalash",
-        reqNote: "Aniq summani o'tkazing va chek skrinshotini botga yuboring. Tekshiruvdan so'ng admin balansni yangilaydi.",
-        sendReceipt: "Chekni VERO • STARS botiga yuborish",
+        reqNote: "Rekvizitni nusxalab aniq summani o'tkazing. Chekni bot chatiga yuboring — tekshiruvdan keyin balans yangilanadi.",
         cancel: "Bekor", top: "Xaridorlar TOP",
         topEmpty: "Jadval hozircha bo'sh — bot hali ulanmagan.", lang: "Til",
         ref: "Referal dasturi • 5%", refTxt: "Do'stingiz xaridi uchun 5% bonus oling.",
         ord: "Buyurtma", hist: "Buyurtmalar tarixi", histEmpty: "Buyurtmalar yo'q.",
         checkout: "Rasmiylashtirish", navStars: "Stars", navTop: "Top", navProf: "Profil",
-        receiptOrder: (t, u, s) => `✓ Ariza yaratildi: ${t} → @${u} (${s}). Chekni VERO • STARS botiga yuboring.`,
+        copied: (x) => `✓ Nusxalandi: ${x}`,
+        orderSaved: (t, u, s) => `✓ Buyurtma saqlandi: ${t} → @${u} (${s}).`,
       },
       en: {
         who: "Recipient (@username)", self: "self", custom: "Custom Stars (from 50, 240 UZS)",
         min: "Minimum — 50 Stars.", bal: "BALANCE", topup: "Top up balance",
         showReq: "Show payment details", reqTitle: "Payment details", sumPay: "Amount", card: "Card",
         copy: "Copy",
-        reqNote: "Send the exact amount and send the receipt screenshot to the bot. Admin updates your balance after verification.",
-        sendReceipt: "Send receipt to VERO • STARS",
+        reqNote: "Copy the details and send the exact amount. Send the receipt in the bot chat — balance updates after check.",
         cancel: "Cancel", top: "Top buyers",
         topEmpty: "Leaderboard is empty — bot is not connected yet.", lang: "Language",
         ref: "Referral program • 5%", refTxt: "Get a 5% bonus from your friend's orders.",
         ord: "Orders", hist: "Order history", histEmpty: "No orders yet.",
         checkout: "Checkout", navStars: "Stars", navTop: "Top", navProf: "Profile",
-        receiptOrder: (t, u, s) => `✓ Request created: ${t} → @${u} (${s}). Send receipt to VERO • STARS.`,
+        copied: (x) => `✓ Copied: ${x}`,
+        orderSaved: (t, u, s) => `✓ Saved: ${t} → @${u} (${s}).`,
       },
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
-    // Snow
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let w, h, flakes = [];
@@ -454,10 +431,9 @@
       const t = document.getElementById("toast");
       t.innerHTML = html; t.classList.remove("hidden");
       clearTimeout(showToast._tm);
-      showToast._tm = setTimeout(() => t.classList.add("hidden"), 4500);
+      showToast._tm = setTimeout(() => t.classList.add("hidden"), 4000);
     }
 
-    // Balance comes from bot / local storage without self-crediting on "paid"
     let balance = Number(localStorage.getItem("vero_bal") || "0");
     function setBalance(v) {
       balance = Math.max(0, Number(v || 0));
@@ -562,7 +538,6 @@
       renderPackages(); updateCheckout();
     });
 
-    // Wallet invoice flow -> send receipt in bot
     const AMTS = [20000, 50000, 100000, 250000, 350000];
     let pendingAmt = 50000, timerId = null;
     const chipsBox = document.getElementById("amt-chips");
@@ -584,7 +559,6 @@
       if (pendingAmt < 1000) { alert("Минимум 1 000 UZS"); return; }
       document.getElementById("req-sum").textContent = fmt(pendingAmt);
       document.getElementById("req-card").textContent = CARD_NUMBER;
-      document.getElementById("btn-send-receipt").href = `https://t.me/${BOT_USERNAME}?start=receipt_${pendingAmt}`;
       document.getElementById("req-box").classList.remove("hidden");
       let sec = 300;
       clearInterval(timerId);
@@ -597,13 +571,15 @@
       timerId = setInterval(() => { sec--; if (sec <= 0) clearInterval(timerId); paint(); }, 1000);
     };
 
-    const copyTxt = async (txt) => { try { await navigator.clipboard.writeText(txt); } catch (_) {} showToast(`✓ ${txt}`); };
+    const copyTxt = async (txt) => {
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      showToast(I18N[lang].copied(txt));
+    };
     document.getElementById("copy-sum").onclick = () => copyTxt(document.getElementById("req-sum").textContent);
     document.getElementById("copy-card").onclick = () => copyTxt(CARD_NUMBER.replace(/\s+/g, ""));
     document.getElementById("copy-ref").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
     document.getElementById("btn-cancel-pay").onclick = () => { clearInterval(timerId); document.getElementById("req-box").classList.add("hidden"); };
 
-    // Orders history
     function getHist() { return JSON.parse(localStorage.getItem("vero_hist_v4") || "[]"); }
     function renderHist() {
       const list = getHist();
@@ -622,11 +598,12 @@
       list.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
       localStorage.setItem("vero_hist_v4", JSON.stringify(list.slice(0, 30)));
       renderHist();
-      const payload = o.type === "premium" ? `p_${o.price}_${o.username}` : `s_${o.amount}_${o.price}_${o.username}`;
-      showToast(`<b>${I18N[lang].receiptOrder(o.title, o.username, fmt(o.price))}</b><br><a style="color:var(--gold)" href="https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(payload)}">Открыть VERO • STARS</a>`);
+      if (tg?.sendData) {
+        try { tg.sendData(JSON.stringify({ kind: "order", ...o })); } catch (_) {}
+      }
+      showToast(I18N[lang].orderSaved(o.title, o.username, fmt(o.price)));
     };
 
-    // Navigation & i18n
     function applyLang() {
       const t = I18N[lang];
       localStorage.setItem("vero_lang", lang);
@@ -645,7 +622,6 @@
       document.getElementById("lbl-card").textContent = t.card;
       document.querySelectorAll(".copy-mini").forEach((b) => { if (b.id.startsWith("copy-")) b.textContent = t.copy; });
       document.getElementById("req-note").textContent = t.reqNote;
-      document.getElementById("btn-send-receipt").textContent = t.sendReceipt;
       document.getElementById("btn-cancel-pay").textContent = t.cancel;
       document.getElementById("lbl-top").textContent = t.top;
       document.getElementById("txt-top-empty").textContent = t.topEmpty;
