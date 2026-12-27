@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VERO • STARS</title>
+  <title>VERO • UZ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-1: #050912;
       --bg-2: #0c172d;
-      --glass: rgba(18, 30, 54, 0.74);
+      --glass: rgba(18, 30, 54, 0.78);
       --border: rgba(255, 255, 255, 0.14);
       --text: #f6f9ff;
       --muted: #98a9c8;
@@ -25,7 +25,7 @@
 
     body {
       margin: 0;
-      padding: 12px 12px 186px;
+      padding: 12px 12px 176px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
@@ -46,15 +46,7 @@
       from { opacity: 0; transform: translateY(10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes shine {
-      0% { transform: translateX(-130%) skewX(-18deg); }
-      100% { transform: translateX(240%) skewX(-18deg); }
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-    .anim { animation: fadeUp 0.24s cubic-bezier(.22,1,.36,1) both; }
+    .anim { animation: fadeUp 0.22s cubic-bezier(.22,1,.36,1) both; }
 
     /* Topbar */
     .topbar {
@@ -67,7 +59,6 @@
       background: linear-gradient(135deg, var(--blue), var(--purple));
       display: grid; place-items: center; font-weight: 900; font-size: 17px;
       border: 1.5px solid rgba(255,255,255,0.32);
-      box-shadow: 0 8px 20px rgba(79,140,255,0.35);
     }
     .u-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .u-id { font-size: 11px; color: var(--muted); }
@@ -108,43 +99,8 @@
       background: linear-gradient(135deg, var(--blue), var(--purple));
       color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
-    .btn-self:active { transform: scale(0.96); }
-
-    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .hint.err { color: var(--danger); }
-
-    /* Slider */
-    .slider {
-      position: relative; overflow: hidden; border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: linear-gradient(135deg, rgba(255,112,67,0.3), rgba(79,140,255,0.26));
-      padding: 13px 15px; margin-bottom: 8px;
-    }
-    .slider::after {
-      content: ""; position: absolute; inset: 0 auto 0 0; width: 42%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-      animation: shine 4.2s infinite; pointer-events: none;
-    }
-    .slide-tag {
-      display: inline-block; font-size: 10px; font-weight: 900;
-      padding: 2px 8px; border-radius: 999px;
-      background: var(--gold); color: #050912; margin-bottom: 5px;
-    }
-    .slide-title { font-size: 15px; font-weight: 900; margin: 0 0 2px; }
-    .slide-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin: 0; }
-    .dots { display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; }
-    .dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.24); transition: all 0.25s; }
-    .dot.active { width: 18px; background: var(--blue); }
-
-    .live {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 13px; padding: 8px 12px; margin-bottom: 10px; font-size: 12px;
-    }
-    .dot-live {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-      display: inline-block; margin-right: 6px; animation: pulseDot 1.6s infinite;
-    }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .card {
@@ -156,12 +112,61 @@
     .card.active {
       border-color: var(--gold);
       background: linear-gradient(135deg, rgba(247,198,82,0.26), rgba(255,149,0,0.12));
-      box-shadow: 0 0 18px rgba(247,198,82,0.22);
     }
-    .card-title { font-size: 16px; font-weight: 900; }
+    .card-title { font-size: 15px; font-weight: 900; }
     .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; white-space: nowrap; }
 
-    /* Stats & Wallet */
+    /* Wallet */
+    .wallet-hero {
+      border-radius: 20px; padding: 16px; margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #060a13;
+    }
+    .wallet-val { font-size: 28px; font-weight: 950; margin-top: 4px; }
+    .amt-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .amt-chip {
+      border: 1px solid var(--border); background: rgba(5,9,18,0.72);
+      color: var(--text); border-radius: 11px; padding: 8px 12px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .amt-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(247,198,82,0.16); }
+
+    .req-box {
+      background: rgba(5,9,18,0.82); border: 1px solid rgba(247,198,82,0.45);
+      border-radius: 16px; padding: 12px; margin-top: 10px;
+    }
+    .req-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+    }
+    .req-line:last-child { border-bottom: none; }
+    .copy-mini {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.08);
+      color: var(--gold); border-radius: 9px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .timer-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: rgba(247,198,82,0.18); color: var(--gold); font-weight: 900; font-size: 12px;
+    }
+
+    /* Profile */
+    .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .lang-btn {
+      border: 1px solid var(--border); background: rgba(5,9,18,0.7);
+      color: var(--muted); border-radius: 12px; padding: 10px 6px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .lang-btn.active {
+      border-color: var(--gold); color: #060a13;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    }
+    .ref-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(5,9,18,0.82); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; overflow-wrap: anywhere;
+    }
+
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .stat-box {
       background: var(--glass); border: 1px solid var(--border);
@@ -170,25 +175,12 @@
     .stat-val { font-size: 15px; font-weight: 900; color: var(--gold); }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    .wallet-card {
-      border-radius: 20px; padding: 16px; margin-bottom: 10px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13;
-    }
-    .wallet-val { font-size: 28px; font-weight: 950; margin-top: 4px; }
-
-    .leader-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px 14px; margin-bottom: 8px;
-    }
-    .leader-item.top1 {
-      border-color: rgba(247,198,82,0.78);
-      background: linear-gradient(135deg, rgba(247,198,82,0.26), rgba(18,30,54,0.85));
-    }
-    .leader-name {
-      font-weight: 800; font-size: 13px;
-      overflow-wrap: anywhere;
+    /* Receipt toast */
+    .receipt-toast {
+      position: fixed; left: 12px; right: 12px; top: 12px; z-index: 60;
+      background: rgba(11, 34, 26, 0.96); border: 1px solid rgba(34,197,94,0.65);
+      border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5); animation: fadeUp 0.2s ease both;
     }
 
     /* Checkout bar */
@@ -197,12 +189,12 @@
       background: rgba(9, 16, 31, 0.96); backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
       padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      z-index: 20; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      z-index: 20;
     }
     .btn-order {
-      border: none; border-radius: 14px; padding: 14px 24px; flex-shrink: 0;
+      border: none; border-radius: 14px; padding: 13px 22px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13; font-weight: 900; font-size: 15px; cursor: pointer;
+      color: #060a13; font-weight: 900; font-size: 14px; cursor: pointer;
     }
     .btn-order:disabled { opacity: 0.45; }
 
@@ -221,38 +213,15 @@
     .nav-btn span:first-child { font-size: 20px; line-height: 1; }
     .nav-btn.active {
       background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff; box-shadow: 0 6px 18px rgba(79,140,255,0.45);
+      color: #fff;
     }
 
     .hidden { display: none !important; }
-
-    /* Modal */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: grid; place-items: end; z-index: 50;
-    }
-    .sheet {
-      width: 100%; background: #0e172b; border-top-left-radius: 24px; border-top-right-radius: 24px;
-      border-top: 1px solid var(--border); padding: 18px 16px 28px; animation: fadeUp 0.2s ease both;
-    }
-    .summary-box {
-      background: rgba(5, 9, 18, 0.72); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin: 10px 0 12px; font-size: 13px;
-      line-height: 1.55; overflow-wrap: anywhere;
-    }
-    .m-btn {
-      width: 100%; display: block; text-align: center; text-decoration: none;
-      border-radius: 13px; padding: 14px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.07); color: var(--text);
-      font-weight: 800; font-size: 15px; margin-top: 8px; cursor: pointer;
-    }
-    .m-btn.primary {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #060a13; border: none;
-    }
   </style>
 </head>
 <body>
   <canvas id="snow-canvas"></canvas>
+  <div class="receipt-toast hidden" id="toast"></div>
 
   <div class="app">
     <div class="topbar">
@@ -272,66 +241,77 @@
     <!-- STARS -->
     <section id="view-stars" class="anim">
       <div class="panel">
-        <label class="label" for="username-stars">Кому отправляем (@username)</label>
+        <label class="label" id="lbl-who" for="username-stars">Кому отправляем (@username)</label>
         <div class="row">
           <input id="username-stars" type="text" placeholder="@nmtllv" autocomplete="off" />
-          <button class="btn-self" data-self="username-stars" type="button">себе</button>
+          <button class="btn-self" data-self="username-stars" id="btn-self-s" type="button">себе</button>
         </div>
-        <div class="hint" id="hint-stars">Нажмите «себе», чтобы подставить ваш никнейм.</div>
-
-        <label class="label" for="custom-stars" style="margin-top:10px;">Своё количество Stars (от 50, по 240 UZS)</label>
+        <label class="label" id="lbl-custom" for="custom-stars" style="margin-top:10px;">Своё количество Stars (от 50, по 240 UZS)</label>
         <input id="custom-stars" type="number" min="50" step="1" placeholder="Например: 80, 100, 150..." />
         <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
       </div>
-
-      <div class="slider">
-        <span class="slide-tag" id="slide-tag">❄ АКЦИЯ</span>
-        <h2 class="slide-title" id="slide-title">До Нового года 4 дня!</h2>
-        <p class="slide-sub" id="slide-sub">Stars и Premium без входа в аккаунт.</p>
-      </div>
-      <div class="dots" id="slider-dots"></div>
-
-      <div class="live">
-        <div><span class="dot-live"></span><b>LIVE</b> • Приём заявок 24/7</div>
-        <span style="color:var(--gold);font-weight:800;">от 50 ⭐</span>
-      </div>
-
       <div class="grid-2" id="stars-grid"></div>
     </section>
 
     <!-- PREMIUM -->
     <section id="view-premium" class="hidden anim">
       <div class="panel">
-        <label class="label" for="username-premium">Кому отправляем Premium (@username)</label>
+        <label class="label" id="lbl-who-p" for="username-premium">Кому отправляем Premium (@username)</label>
         <div class="row">
           <input id="username-premium" type="text" placeholder="@nmtllv" autocomplete="off" />
-          <button class="btn-self" data-self="username-premium" type="button">себе</button>
+          <button class="btn-self" data-self="username-premium" id="btn-self-p" type="button">себе</button>
         </div>
-        <div class="hint" id="hint-premium">Нажмите «себе», чтобы подставить ваш никнейм.</div>
       </div>
-
-      <div class="label">Telegram Premium</div>
       <div id="premium-grid" style="display:grid;gap:8px;"></div>
     </section>
 
-    <!-- WALLET -->
+    <!-- WALLET (реквизиты + сумма + статус зачисления) -->
     <section id="view-wallet" class="hidden anim">
-      <div class="wallet-card">
-        <div style="font-size:11px;font-weight:900;opacity:.8;">БАЛАНС КОШЕЛЬКА</div>
+      <div class="wallet-hero">
+        <div style="font-size:11px;font-weight:900;opacity:.8;" id="lbl-bal">БАЛАНС</div>
         <div class="wallet-val" id="wallet-bal">0 UZS</div>
       </div>
+
       <div class="panel">
-        <label class="label" for="topup-val">Пополнение через бота (UZS)</label>
-        <input id="topup-val" type="number" min="1000" max="350000" step="1000" placeholder="Введите сумму, например 50000" />
-        <div class="hint">Реквизиты карты и приём чека выдаёт бот автоматически.</div>
-        <a class="m-btn primary" id="topup-link" href="#">Получить реквизиты в боте</a>
+        <label class="label" id="lbl-topup" for="topup-val">Пополнение баланса</label>
+        <input id="topup-val" type="number" min="1000" max="350000" step="1000" value="50000" />
+        <div class="amt-chips" id="amt-chips"></div>
+        <button class="btn-self" style="width:100%;height:44px;" id="btn-create-invoice" type="button">Показать реквизиты</button>
+
+        <div class="req-box hidden" id="req-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <b style="font-size:13px;" id="lbl-req-title">Реквизиты для оплаты</b>
+            <span class="timer-pill" id="timer">05:00</span>
+          </div>
+          <div class="req-line">
+            <div>
+              <div class="u-id" id="lbl-sum-pay">Сумма</div>
+              <b id="req-sum" style="color:var(--gold);font-size:16px;">50 000 UZS</b>
+            </div>
+            <button class="copy-mini" id="copy-sum" type="button">Копировать</button>
+          </div>
+          <div class="req-line">
+            <div>
+              <div class="u-id" id="lbl-card">Карта</div>
+              <b id="req-card" style="font-size:15px;letter-spacing:0.6px;">4413 5976 1437 1514</b>
+            </div>
+            <button class="copy-mini" id="copy-card" type="button">Копировать</button>
+          </div>
+          <div class="hint" id="req-note">Переведите точную сумму. После зачисления на карту придёт уведомление.</div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn-self" style="flex:1;height:42px;background:linear-gradient(135deg,#16a34a,#15803d);" id="btn-paid" type="button">Я оплатил</button>
+            <button class="copy-mini" style="padding:0 14px;" id="btn-cancel-pay" type="button">Отмена</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- AUTO TOP -->
+    <!-- TOP (пусто пока бот не работает) -->
     <section id="view-top" class="hidden anim">
-      <div class="label">Авто-рейтинг покупателей</div>
-      <div id="leaders-list"></div>
+      <div class="label" id="lbl-top">Топ покупателей</div>
+      <div class="panel" id="top-empty">
+        <div class="hint" style="margin:0;" id="txt-top-empty">Таблица пока пуста — бот ещё не подключён.</div>
+      </div>
     </section>
 
     <!-- PROFILE -->
@@ -340,17 +320,34 @@
         <div class="card-title" id="prof-name">VERO • UZ</div>
         <div class="u-id" id="prof-meta">ID: —</div>
       </div>
+
+      <div class="panel">
+        <div class="label" id="lbl-lang">Язык</div>
+        <div class="lang-row">
+          <button class="lang-btn active" data-lang="ru" type="button">🇷🇺 Русский</button>
+          <button class="lang-btn" data-lang="uz" type="button">🇺🇿 O'zbek</button>
+          <button class="lang-btn" data-lang="en" type="button">🇬🇧 English</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="label" id="lbl-ref">Реферальная программа • 5%</div>
+        <div class="hint" id="txt-ref" style="margin:0 0 8px;">Получайте 5% бонус с покупок друга.</div>
+        <div class="ref-box">
+          <span id="ref-link">https://t.me/veropremiumbot?start=ref_user</span>
+          <button class="copy-mini" id="copy-ref" type="button">Копировать</button>
+        </div>
+      </div>
+
       <div class="stats-3">
-        <div class="stat-box"><div class="stat-val" id="st-count">0</div><div class="stat-lbl">Заказов</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-count">0</div><div class="stat-lbl" id="lbl-st-ord">Заказов</div></div>
         <div class="stat-box"><div class="stat-val" id="st-stars">0</div><div class="stat-lbl">Stars</div></div>
         <div class="stat-box"><div class="stat-val" id="st-spent">0</div><div class="stat-lbl">UZS</div></div>
       </div>
+
       <div class="panel">
-        <div class="label">История заказов</div>
-        <div id="prof-history"><div class="hint">Заказов пока нет.</div></div>
-      </div>
-      <div class="panel">
-        <button class="m-btn primary" style="margin-top:0;" id="copy-ref" type="button">Скопировать ссылку на бота</button>
+        <div class="label" id="lbl-hist">История заказов</div>
+        <div id="prof-history"><div class="hint" id="txt-hist-empty">Заказов пока нет.</div></div>
       </div>
     </section>
   </div>
@@ -366,25 +363,59 @@
 
   <!-- NAV -->
   <nav class="nav">
-    <button class="nav-btn active" data-nav="stars" type="button"><span>⭐</span><span>Stars</span></button>
+    <button class="nav-btn active" data-nav="stars" type="button"><span>⭐</span><span id="nav-stars">Stars</span></button>
     <button class="nav-btn" data-nav="premium" type="button"><span>💎</span><span>Premium</span></button>
-    <button class="nav-btn" data-nav="top" type="button"><span>🏆</span><span>Топ</span></button>
-    <button class="nav-btn" data-nav="profile" type="button"><span>👤</span><span>Профиль</span></button>
+    <button class="nav-btn" data-nav="top" type="button"><span>🏆</span><span id="nav-top">Топ</span></button>
+    <button class="nav-btn" data-nav="profile" type="button"><span>👤</span><span id="nav-prof">Профиль</span></button>
   </nav>
-
-  <!-- MODAL -->
-  <div class="modal hidden" id="modal">
-    <div class="sheet">
-      <div class="card-title">Оплата заказа</div>
-      <div class="summary-box" id="modal-info"></div>
-      <a class="m-btn primary" id="modal-link" href="#">Открыть заказ в боте</a>
-      <button class="m-btn" id="modal-close" type="button">Закрыть</button>
-    </div>
-  </div>
 
   <script>
     const BOT_USERNAME = "veropremiumbot";
+    const CARD_NUMBER = "4413 5976 1437 1514";
     const STAR_RATE = 240;
+
+    const I18N = {
+      ru: {
+        who: "Кому отправляем (@username)", self: "себе", custom: "Своё количество Stars (от 50, по 240 UZS)",
+        min: "Минимум — 50 Stars.", bal: "БАЛАНС", topup: "Пополнение баланса",
+        showReq: "Показать реквизиты", reqTitle: "Реквизиты для оплаты", sumPay: "Сумма", card: "Карта",
+        copy: "Копировать", reqNote: "Переведите точную сумму. После зачисления на карту придёт уведомление.",
+        paid: "Я оплатил", cancel: "Отмена", top: "Топ покупателей",
+        topEmpty: "Таблица пока пуста — бот ещё не подключён.", lang: "Язык",
+        ref: "Реферальная программа • 5%", refTxt: "Получайте 5% бонус с покупок друга.",
+        ord: "Заказов", hist: "История заказов", histEmpty: "Заказов пока нет.",
+        checkout: "Оформить", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
+        receiptTopup: (s) => `✓ Счёт пополнен на ${s}!`,
+        receiptOrder: (t, u, s) => `✓ Заказ оформлен: ${t} → @${u} (${s})`,
+      },
+      uz: {
+        who: "Kimga yuboramiz (@username)", self: "o'zimga", custom: "Boshqa miqdor (50 dan, 240 UZS)",
+        min: "Minimum — 50 Stars.", bal: "BALANS", topup: "Hisobni to'ldirish",
+        showReq: "Rekvizitlarni ko'rsatish", reqTitle: "To'lov rekvizitlari", sumPay: "Summa", card: "Karta",
+        copy: "Nusxalash", reqNote: "Aniq summani o'tkazing. Kartaga tushgach xabar keladi.",
+        paid: "To'ladim", cancel: "Bekor", top: "Xaridorlar TOP",
+        topEmpty: "Jadval hozircha bo'sh — bot hali ulanmagan.", lang: "Til",
+        ref: "Referal dasturi • 5%", refTxt: "Do'stingiz xaridi uchun 5% bonus oling.",
+        ord: "Buyurtma", hist: "Buyurtmalar tarixi", histEmpty: "Buyurtmalar yo'q.",
+        checkout: "Rasmiylashtirish", navStars: "Stars", navTop: "Top", navProf: "Profil",
+        receiptTopup: (s) => `✓ Hisobingiz ${s} ga to'ldirildi!`,
+        receiptOrder: (t, u, s) => `✓ Buyurtma: ${t} → @${u} (${s})`,
+      },
+      en: {
+        who: "Recipient (@username)", self: "self", custom: "Custom Stars (from 50, 240 UZS)",
+        min: "Minimum — 50 Stars.", bal: "BALANCE", topup: "Top up balance",
+        showReq: "Show payment details", reqTitle: "Payment details", sumPay: "Amount", card: "Card",
+        copy: "Copy", reqNote: "Send the exact amount. A confirmation will appear once credited.",
+        paid: "I paid", cancel: "Cancel", top: "Top buyers",
+        topEmpty: "Leaderboard is empty — bot is not connected yet.", lang: "Language",
+        ref: "Referral program • 5%", refTxt: "Get a 5% bonus from your friend's orders.",
+        ord: "Orders", hist: "Order history", histEmpty: "No orders yet.",
+        checkout: "Checkout", navStars: "Stars", navTop: "Top", navProf: "Profile",
+        receiptTopup: (s) => `✓ Balance credited with ${s}!`,
+        receiptOrder: (t, u, s) => `✓ Order created: ${t} → @${u} (${s})`,
+      },
+    };
+    let lang = localStorage.getItem("vero_lang") || "ru";
 
     // Snow
     const canvas = document.getElementById("snow-canvas");
@@ -392,95 +423,71 @@
     let w, h, flakes = [];
     function resizeSnow() {
       w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 42 }, () => ({
+      flakes = Array.from({ length: 36 }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 2.1 + 0.6, s: Math.random() * 0.7 + 0.3, d: Math.random() * 0.5 - 0.25,
+        r: Math.random() * 2 + 0.6, s: Math.random() * 0.6 + 0.25, d: Math.random() * 0.4 - 0.2,
       }));
     }
     function tickSnow() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
       flakes.forEach((f) => {
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
         f.y += f.s; f.x += f.d;
         if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
       });
       requestAnimationFrame(tickSnow);
     }
     resizeSnow(); tickSnow();
     window.addEventListener("resize", resizeSnow);
 
-    // Slider
-    const SLIDES = [
-      { tag: "❄ АКЦИЯ", title: "До Нового года 4 дня!", sub: "Stars и Premium без входа в аккаунт." },
-      { tag: "⚡ БЫСТРО", title: "Заказ за 30 секунд", sub: "Выбираете пакет — бот сразу присылает реквизиты." },
-      { tag: "💎 ВЫГОДНО", title: "1 Stars = 240 UZS", sub: "Своё количество доступно от 50 Stars." },
-    ];
-    let sIdx = 0;
-    const dotsBox = document.getElementById("slider-dots");
-    function renderSlide() {
-      const s = SLIDES[sIdx];
-      document.getElementById("slide-tag").textContent = s.tag;
-      document.getElementById("slide-title").textContent = s.title;
-      document.getElementById("slide-sub").textContent = s.sub;
-      dotsBox.innerHTML = SLIDES.map((_, i) => `<span class="dot ${i === sIdx ? "active" : ""}"></span>`).join("");
-    }
-    renderSlide();
-    setInterval(() => { sIdx = (sIdx + 1) % SLIDES.length; renderSlide(); }, 4000);
-
     const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
 
-    // Telegram user + fallback
+    function showToast(html) {
+      const t = document.getElementById("toast");
+      t.innerHTML = html; t.classList.remove("hidden");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.add("hidden"), 4000);
+    }
+
+    // Balance & orders (local, bot top leaderboard stays empty)
+    let balance = Number(localStorage.getItem("vero_bal") || "0");
+    function setBalance(v) {
+      balance = Math.max(0, Number(v || 0));
+      localStorage.setItem("vero_bal", String(balance));
+      document.getElementById("hdr-bal").textContent = fmt(balance);
+      document.getElementById("wallet-bal").textContent = fmt(balance);
+    }
+    setBalance(balance);
+
     const tg = window.Telegram?.WebApp;
-    let detectedUsername = localStorage.getItem("vero_saved_user") || "";
+    let uid = "guest", uname = localStorage.getItem("vero_u") || "";
     if (tg) {
       tg.ready(); tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Покупатель";
-        if (u.username) {
-          detectedUsername = u.username;
-          localStorage.setItem("vero_saved_user", u.username);
-        }
+        uid = String(u.id);
+        const full = [u.first_name, u.last_name].filter(Boolean).join(" ") || "VERO • UZ";
+        if (u.username) { uname = u.username; localStorage.setItem("vero_u", u.username); }
         document.getElementById("avatar").textContent = (u.first_name || "V")[0].toUpperCase();
-        document.getElementById("u-name").textContent = fullName;
+        document.getElementById("u-name").textContent = full;
         document.getElementById("u-id").textContent = `ID: ${u.id}`;
-        document.getElementById("prof-name").textContent = fullName;
-        document.getElementById("prof-meta").textContent = `ID: ${u.id}${detectedUsername ? " • @" + detectedUsername : ""}`;
+        document.getElementById("prof-name").textContent = full;
+        document.getElementById("prof-meta").textContent = `ID: ${u.id}${uname ? " • @" + uname : ""}`;
       }
     }
+    document.getElementById("ref-link").textContent = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
 
-    const inputStars = document.getElementById("username-stars");
-    const inputPrem = document.getElementById("username-premium");
-    if (detectedUsername) {
-      inputStars.value = "@" + detectedUsername;
-      inputPrem.value = "@" + detectedUsername;
-      document.getElementById("hint-stars").textContent = `Ваш никнейм: @${detectedUsername}`;
-      document.getElementById("hint-premium").textContent = `Ваш никнейм: @${detectedUsername}`;
-    }
+    const uStars = document.getElementById("username-stars");
+    const uPrem = document.getElementById("username-premium");
+    if (uname) { uStars.value = "@" + uname; uPrem.value = "@" + uname; }
+    uStars.addEventListener("input", () => { uPrem.value = uStars.value; });
+    uPrem.addEventListener("input", () => { uStars.value = uPrem.value; });
 
-    inputStars.addEventListener("input", () => { inputPrem.value = inputStars.value; });
-    inputPrem.addEventListener("input", () => { inputStars.value = inputPrem.value; });
-
-    document.querySelectorAll("[data-self]").forEach((btn) => {
-      btn.onclick = () => {
-        const targetId = btn.dataset.self;
-        const inp = document.getElementById(targetId);
-        const hint = document.getElementById(targetId === "username-stars" ? "hint-stars" : "hint-premium");
-        const typed = inp.value.trim().replace(/^@+/, "");
-        const uname = tg?.initDataUnsafe?.user?.username || detectedUsername || typed;
-        if (uname) {
-          detectedUsername = uname;
-          localStorage.setItem("vero_saved_user", uname);
-          inputStars.value = "@" + uname;
-          inputPrem.value = "@" + uname;
-          hint.textContent = `Подставлено: @${uname}`;
-          hint.className = "hint";
-        } else {
-          hint.textContent = "Введите @username в поле и нажмите «себе».";
-          hint.className = "hint err";
-        }
+    document.querySelectorAll("[data-self]").forEach((b) => {
+      b.onclick = () => {
+        const val = tg?.initDataUnsafe?.user?.username || uname || uStars.value.trim().replace(/^@+/, "");
+        if (val) { uname = val; localStorage.setItem("vero_u", val); uStars.value = "@" + val; uPrem.value = "@" + val; }
       };
     });
 
@@ -488,189 +495,183 @@
       { amount: 50, price: 13000 }, { amount: 100, price: 24000 },
       { amount: 150, price: 36000 }, { amount: 200, price: 49000 },
       { amount: 250, price: 60000 }, { amount: 300, price: 69000 },
-      { amount: 350, price: 85000 }, { amount: 400, price: 95000 },
-      { amount: 500, price: 122000 }, { amount: 650, price: 155000 },
-      { amount: 1000, price: 230000 },
+      { amount: 500, price: 122000 }, { amount: 1000, price: 230000 },
     ];
     const PREMIUM_PACKAGES = [
       { months: 3, label: "3 месяца", price: 175000 },
       { months: 6, label: "6 месяцев", price: 250000 },
-      { months: 12, label: "12 месяцев (1 год)", price: 410000 },
+      { months: 12, label: "12 месяцев", price: 410000 },
     ];
-
-    let mode = "stars", selectedStar = STARS_PACKAGES[0], customStars = null, selectedPremium = PREMIUM_PACKAGES[0];
+    let mode = "stars", selStar = STARS_PACKAGES[0], customStar = null, selPrem = PREMIUM_PACKAGES[0];
 
     function renderPackages() {
-      const sGrid = document.getElementById("stars-grid");
-      sGrid.innerHTML = "";
+      const sg = document.getElementById("stars-grid"); sg.innerHTML = "";
       STARS_PACKAGES.forEach((p) => {
-        const div = document.createElement("div");
-        const active = customStars === null && selectedStar.amount === p.amount;
-        div.className = "card" + (active ? " active" : "");
-        div.innerHTML = `<div class="card-title">⭐ ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
-        div.onclick = () => {
-          customStars = null;
-          document.getElementById("custom-stars").value = "";
-          document.getElementById("custom-hint").textContent = "Минимум — 50 Stars.";
-          document.getElementById("custom-hint").className = "hint";
-          selectedStar = p; renderPackages(); updateCheckout();
-        };
-        sGrid.appendChild(div);
+        const d = document.createElement("div");
+        d.className = "card" + (customStar === null && selStar.amount === p.amount ? " active" : "");
+        d.innerHTML = `<div class="card-title">⭐ ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
+        d.onclick = () => { customStar = null; document.getElementById("custom-stars").value = ""; selStar = p; renderPackages(); updateCheckout(); };
+        sg.appendChild(d);
       });
-
-      const pGrid = document.getElementById("premium-grid");
-      pGrid.innerHTML = "";
+      const pg = document.getElementById("premium-grid"); pg.innerHTML = "";
       PREMIUM_PACKAGES.forEach((p) => {
-        const div = document.createElement("div");
-        div.className = "card" + (selectedPremium.months === p.months ? " active" : "");
-        div.innerHTML = `<div class="card-title">💎 ${p.label}</div><div class="card-price">${fmt(p.price)}</div>`;
-        div.onclick = () => { selectedPremium = p; renderPackages(); updateCheckout(); };
-        pGrid.appendChild(div);
+        const d = document.createElement("div");
+        d.className = "card" + (selPrem.months === p.months ? " active" : "");
+        d.innerHTML = `<div class="card-title">💎 ${p.label}</div><div class="card-price">${fmt(p.price)}</div>`;
+        d.onclick = () => { selPrem = p; renderPackages(); updateCheckout(); };
+        pg.appendChild(d);
       });
     }
 
     function getOrder() {
-      const inp = mode === "stars" ? inputStars : inputPrem;
-      const username = inp.value.trim().replace(/^@+/, "");
+      const target = (mode === "stars" ? uStars : uPrem).value.trim().replace(/^@+/, "");
       if (mode === "stars") {
-        const amount = customStars !== null ? customStars : selectedStar.amount;
-        if (!amount || amount < 50) return null;
-        const exact = STARS_PACKAGES.find((x) => x.amount === amount);
-        const price = exact ? exact.price : amount * STAR_RATE;
-        return { type: "stars", amount, price, username, title: `${amount} Stars` };
+        const amt = customStar !== null ? customStar : selStar.amount;
+        if (!amt || amt < 50) return null;
+        const exact = STARS_PACKAGES.find((x) => x.amount === amt);
+        return { type: "stars", amount: amt, price: exact ? exact.price : amt * STAR_RATE, username: target, title: `${amt} Stars` };
       }
-      return { type: "premium", months: selectedPremium.months, label: selectedPremium.label, price: selectedPremium.price, username, title: `Premium • ${selectedPremium.label}` };
+      return { type: "premium", amount: 0, price: selPrem.price, username: target, title: `Premium ${selPrem.label}` };
     }
 
     function updateCheckout() {
       const o = getOrder();
       const btn = document.getElementById("btn-checkout");
-      if (!o) {
-        document.getElementById("sum-title").textContent = "Минимум 50 Stars";
-        document.getElementById("sum-price").textContent = "—";
-        btn.disabled = true; return;
-      }
+      if (!o) { document.getElementById("sum-title").textContent = I18N[lang].min; document.getElementById("sum-price").textContent = "—"; btn.disabled = true; return; }
       btn.disabled = false;
       document.getElementById("sum-title").textContent = o.title;
       document.getElementById("sum-price").textContent = fmt(o.price);
     }
 
     document.getElementById("custom-stars").addEventListener("input", (e) => {
-      const hint = document.getElementById("custom-hint");
-      if (!e.target.value) {
-        customStars = null; hint.textContent = "Минимум — 50 Stars."; hint.className = "hint";
-      } else {
+      const hEl = document.getElementById("custom-hint");
+      if (!e.target.value) { customStar = null; hEl.textContent = I18N[lang].min; hEl.className = "hint"; }
+      else {
         const v = parseInt(e.target.value, 10);
-        customStars = Number.isNaN(v) ? 0 : v;
-        if (customStars < 50) { hint.textContent = "Нельзя меньше 50 Stars!"; hint.className = "hint err"; }
-        else { hint.textContent = `Расчёт: ${customStars} × 240 = ${fmt(customStars * STAR_RATE)}`; hint.className = "hint"; }
+        customStar = Number.isNaN(v) ? 0 : v;
+        if (customStar < 50) { hEl.textContent = I18N[lang].min; hEl.className = "hint err"; }
+        else { hEl.textContent = `${customStar} × ${STAR_RATE} = ${fmt(customStar * STAR_RATE)}`; hEl.className = "hint"; }
       }
       renderPackages(); updateCheckout();
     });
 
-    function loadOrders() { return JSON.parse(localStorage.getItem("vero_orders_final") || "[]"); }
-    function loadLeaders() { return JSON.parse(localStorage.getItem("vero_leaders_final") || "[]"); }
+    // Wallet invoice flow
+    const AMTS = [20000, 50000, 100000, 250000, 350000];
+    let pendingAmt = 50000, timerId = null;
+    const chipsBox = document.getElementById("amt-chips");
+    const topupInp = document.getElementById("topup-val");
+    function renderChips() {
+      chipsBox.innerHTML = "";
+      AMTS.forEach((a) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "amt-chip" + (pendingAmt === a ? " active" : "");
+        b.textContent = fmt(a);
+        b.onclick = () => { pendingAmt = a; topupInp.value = String(a); renderChips(); };
+        chipsBox.appendChild(b);
+      });
+    }
+    renderChips();
+    topupInp.addEventListener("input", () => { pendingAmt = parseInt(topupInp.value || "0", 10) || 0; renderChips(); });
 
-    function recordOrder(o) {
-      const orders = loadOrders();
-      orders.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
-      localStorage.setItem("vero_orders_final", JSON.stringify(orders.slice(0, 30)));
+    document.getElementById("btn-create-invoice").onclick = () => {
+      if (pendingAmt < 1000) { alert("Минимум 1 000 UZS"); return; }
+      document.getElementById("req-sum").textContent = fmt(pendingAmt);
+      document.getElementById("req-card").textContent = CARD_NUMBER;
+      document.getElementById("req-box").classList.remove("hidden");
+      let sec = 300;
+      clearInterval(timerId);
+      const paint = () => {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${m}:${s}`;
+      };
+      paint();
+      timerId = setInterval(() => { sec--; if (sec <= 0) clearInterval(timerId); paint(); }, 1000);
+    };
 
-      const leaders = loadLeaders();
-      const key = o.username || "buyer";
-      const existing = leaders.find((x) => x.key === key);
-      if (existing) {
-        existing.spent += Number(o.price || 0);
-        existing.stars += Number(o.amount || 0);
-        existing.orders += 1;
-      } else {
-        leaders.push({ key, name: o.username ? "@" + o.username : "Покупатель", spent: Number(o.price || 0), stars: Number(o.amount || 0), orders: 1 });
-      }
-      leaders.sort((a, b) => b.spent - a.spent);
-      localStorage.setItem("vero_leaders_final", JSON.stringify(leaders.slice(0, 20)));
-      renderProfileAndTop();
+    const copyTxt = async (txt) => { try { await navigator.clipboard.writeText(txt); } catch (_) {} showToast(`✓ ${txt}`); };
+    document.getElementById("copy-sum").onclick = () => copyTxt(document.getElementById("req-sum").textContent);
+    document.getElementById("copy-card").onclick = () => copyTxt(CARD_NUMBER.replace(/\s+/g, ""));
+    document.getElementById("copy-ref").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
+
+    document.getElementById("btn-cancel-pay").onclick = () => { clearInterval(timerId); document.getElementById("req-box").classList.add("hidden"); };
+    document.getElementById("btn-paid").onclick = () => {
+      clearInterval(timerId);
+      document.getElementById("req-box").classList.add("hidden");
+      setBalance(balance + pendingAmt);
+      showToast(`<b>${I18N[lang].receiptTopup(fmt(pendingAmt))}</b><br><span style="color:#98a9c8">${CARD_NUMBER}</span>`);
+    };
+
+    // Orders history
+    function getHist() { return JSON.parse(localStorage.getItem("vero_hist_v4") || "[]"); }
+    function renderHist() {
+      const list = getHist();
+      document.getElementById("st-count").textContent = String(list.length);
+      document.getElementById("st-stars").textContent = String(list.reduce((s, x) => s + (x.amount || 0), 0));
+      document.getElementById("st-spent").textContent = String(list.reduce((s, x) => s + (x.price || 0), 0));
+      document.getElementById("prof-history").innerHTML = list.length
+        ? list.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
+        : `<div class="hint">${I18N[lang].histEmpty}</div>`;
     }
 
-    function renderProfileAndTop() {
-      const orders = loadOrders();
-      const totalStars = orders.reduce((s, x) => s + (x.amount || 0), 0);
-      const totalSpent = orders.reduce((s, x) => s + (x.price || 0), 0);
+    document.getElementById("btn-checkout").onclick = () => {
+      const o = getOrder();
+      if (!o || !o.username) { alert("@username"); return; }
+      const list = getHist();
+      list.unshift({ ...o, date: new Date().toLocaleString("ru-RU") });
+      localStorage.setItem("vero_hist_v4", JSON.stringify(list.slice(0, 30)));
+      renderHist();
+      showToast(`<b>${I18N[lang].receiptOrder(o.title, o.username, fmt(o.price))}</b>`);
+    };
 
-      document.getElementById("st-count").textContent = String(orders.length);
-      document.getElementById("st-stars").textContent = String(totalStars);
-      document.getElementById("st-spent").textContent = String(totalSpent);
-
-      const hist = document.getElementById("prof-history");
-      hist.innerHTML = orders.length
-        ? orders.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
-        : `<div class="hint">Заказов пока нет.</div>`;
-
-      const leaders = loadLeaders();
-      const box = document.getElementById("leaders-list");
-      if (!leaders.length) {
-        box.innerHTML = `<div class="panel"><div class="hint">Рейтинг пуст — оформите первый заказ, и покупатель станет №1.</div></div>`;
-        return;
-      }
-      box.innerHTML = leaders.map((l, i) => {
-        const medal = i === 0 ? "👑 1" : i === 1 ? "🥈 2" : i === 2 ? "🥉 3" : `#${i + 1}`;
-        return `<div class="leader-item ${i === 0 ? "top1" : ""}">
-          <div style="min-width:0;"><div class="leader-name">${medal} ${l.name}</div><div class="hint" style="margin:2px 0 0;">Заказов: ${l.orders} • ⭐ ${l.stars}</div></div>
-          <div class="card-price">${fmt(l.spent)}</div>
-        </div>`;
-      }).join("");
+    // Navigation & i18n
+    function applyLang() {
+      const t = I18N[lang];
+      localStorage.setItem("vero_lang", lang);
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+      document.getElementById("lbl-who").textContent = t.who;
+      document.getElementById("lbl-who-p").textContent = t.who;
+      document.getElementById("btn-self-s").textContent = t.self;
+      document.getElementById("btn-self-p").textContent = t.self;
+      document.getElementById("lbl-custom").textContent = t.custom;
+      document.getElementById("custom-hint").textContent = t.min;
+      document.getElementById("lbl-bal").textContent = t.bal;
+      document.getElementById("lbl-topup").textContent = t.topup;
+      document.getElementById("btn-create-invoice").textContent = t.showReq;
+      document.getElementById("lbl-req-title").textContent = t.reqTitle;
+      document.getElementById("lbl-sum-pay").textContent = t.sumPay;
+      document.getElementById("lbl-card").textContent = t.card;
+      document.querySelectorAll(".copy-mini").forEach((b) => { if (b.id.startsWith("copy-")) b.textContent = t.copy; });
+      document.getElementById("req-note").textContent = t.reqNote;
+      document.getElementById("btn-paid").textContent = t.paid;
+      document.getElementById("btn-cancel-pay").textContent = t.cancel;
+      document.getElementById("lbl-top").textContent = t.top;
+      document.getElementById("txt-top-empty").textContent = t.topEmpty;
+      document.getElementById("lbl-lang").textContent = t.lang;
+      document.getElementById("lbl-ref").textContent = t.ref;
+      document.getElementById("txt-ref").textContent = t.refTxt;
+      document.getElementById("lbl-st-ord").textContent = t.ord;
+      document.getElementById("lbl-hist").textContent = t.hist;
+      document.getElementById("btn-checkout").textContent = t.checkout;
+      document.getElementById("nav-stars").textContent = t.navStars;
+      document.getElementById("nav-top").textContent = t.navTop;
+      document.getElementById("nav-prof").textContent = t.navProf;
+      renderChips(); renderHist(); updateCheckout();
     }
+    document.querySelectorAll(".lang-btn").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; applyLang(); }));
 
     function switchNav(nav) {
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
-      ["stars", "premium", "wallet", "top", "profile"].forEach((id) => {
-        document.getElementById("view-" + id).classList.toggle("hidden", id !== nav);
-      });
+      ["stars", "premium", "wallet", "top", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
       if (showOrder) { mode = nav; updateCheckout(); }
-      renderProfileAndTop();
     }
-
     document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
     document.getElementById("btn-wallet").onclick = () => switchNav("wallet");
 
-    const topupInput = document.getElementById("topup-val");
-    const syncTopupLink = () => {
-      const val = parseInt(topupInput.value || "0", 10);
-      document.getElementById("topup-link").href = val >= 1000
-        ? `https://t.me/${BOT_USERNAME}?start=topup_${val}`
-        : `https://t.me/${BOT_USERNAME}`;
-    };
-    topupInput.addEventListener("input", syncTopupLink);
-    syncTopupLink();
-
-    const modal = document.getElementById("modal");
-    document.getElementById("btn-checkout").onclick = () => {
-      const o = getOrder();
-      if (!o || !o.username || o.username.includes(" ")) {
-        alert("Введите корректный @username получателя");
-        return;
-      }
-      recordOrder(o);
-      const compact = o.type === "premium" ? `p_${o.months}_${o.price}_${o.username}` : `s_${o.amount}_${o.price}_${o.username}`;
-      document.getElementById("modal-info").innerHTML =
-        `<b>Товар:</b> ${o.title}<br>` +
-        `<b>Получатель:</b> @${o.username}<br>` +
-        `<b>Сумма:</b> <span style="color:var(--gold);font-weight:900;">${fmt(o.price)}</span><br>` +
-        `<b>Реквизиты и чек:</b> откроются в боте после нажатия кнопки ниже.`;
-      document.getElementById("modal-link").href = `https://t.me/${BOT_USERNAME}?start=order_${encodeURIComponent(compact)}`;
-      modal.classList.remove("hidden");
-    };
-    document.getElementById("modal-close").onclick = () => modal.classList.add("hidden");
-    document.getElementById("copy-ref").onclick = async () => {
-      const link = `https://t.me/${BOT_USERNAME}`;
-      try { await navigator.clipboard.writeText(link); } catch (_) {}
-      alert("Ссылка скопирована: " + link);
-    };
-
     renderPackages();
-    renderProfileAndTop();
-    updateCheckout();
+    applyLang();
   </script>
 </body>
 </html>
