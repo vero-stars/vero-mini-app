@@ -7,281 +7,332 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-0: #050912;
-      --bg-1: #0b162a;
-      --glass: rgba(16, 28, 50, 0.78);
-      --border: rgba(255, 255, 255, 0.13);
-      --text: #f5f9ff;
-      --muted: #93a7c4;
-      --gold: #f7c652;
-      --gold-2: #ff9500;
-      --blue: #4f8cff;
-      --purple: #7c5cff;
-      --ok: #22c55e;
-      --danger: #ff5d6c;
+      --bg-0: #08090c;
+      --bg-1: #0f1218;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-2: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --muted: #8b92a2;
+      --gold: #f0c059;
+      --gold-dim: rgba(240, 192, 89, 0.14);
+      --gold-border: rgba(240, 192, 89, 0.45);
+      --ok: #34d399;
+      --danger: #f87171;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 12px 12px 180px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 14px 14px 176px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
       background:
-        radial-gradient(circle at 15% 0%, rgba(79, 140, 255, 0.34), transparent 45%),
-        radial-gradient(circle at 88% 8%, rgba(247, 198, 82, 0.2), transparent 42%),
-        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+        radial-gradient(600px 300px at 50% -10%, rgba(240, 192, 89, 0.08), transparent 70%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 45%, var(--bg-0) 100%);
     }
 
     #snow-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 0;
+      pointer-events: none; z-index: 0; opacity: 0.45;
     }
-    .app { position: relative; z-index: 1; max-width: 540px; margin: 0 auto; }
+    .app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.75); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
-    .anim { animation: fadeUp 0.22s cubic-bezier(.22,1,.36,1) both; }
+    .anim { animation: fadeUp 0.18s ease-out both; }
     .hidden { display: none !important; }
 
+    /* Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 10px;
+      gap: 10px; margin-bottom: 16px; padding: 2px 0;
     }
-    .user-chip { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .user-chip { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
-      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--blue), var(--purple));
-      display: grid; place-items: center; font-weight: 900; font-size: 17px;
-      border: 1.5px solid rgba(255,255,255,0.32);
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: #171b24;
+      color: var(--text);
+      display: grid; place-items: center; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border-strong);
     }
-    .u-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .u-id { font-size: 11px; color: var(--muted); }
+    .u-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .u-id { font-size: 11px; color: var(--muted); letter-spacing: 0.01em; }
 
     .balance-pill {
-      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
-      background: var(--glass); backdrop-filter: blur(14px);
-      border: 1px solid rgba(247,198,82,0.52);
-      border-radius: 999px; padding: 6px 8px 6px 13px;
-      font-size: 12px; font-weight: 800; color: var(--gold); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 5px 5px 5px 12px;
+      font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
     }
     .plus-btn {
-      width: 26px; height: 26px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff; font-weight: 900; font-size: 16px; line-height: 1; cursor: pointer;
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: var(--gold);
+      color: #0b0d12; font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer;
+      display: grid; place-items: center;
     }
 
+    /* Panels & Inputs */
     .panel {
-      background: var(--glass); backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px; margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px; margin-bottom: 10px;
     }
     .label {
-      display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
     }
     .row { display: flex; gap: 8px; }
     input {
-      width: 100%; min-width: 0; background: rgba(5, 9, 18, 0.84);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; color: var(--text); font-size: 15px; outline: none;
+      width: 100%; min-width: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px; color: var(--text); font-size: 14px; outline: none;
+      transition: border-color 0.15s;
     }
-    input:focus { border-color: var(--gold); }
+    input:focus { border-color: var(--gold-border); }
 
     .btn-self {
-      border: none; border-radius: 12px; padding: 0 16px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 0 14px; flex-shrink: 0;
+      background: var(--surface-2);
+      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s;
     }
-    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .btn-self:active { background: rgba(255, 255, 255, 0.12); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .hint.err { color: var(--danger); }
 
+    /* Banner (subtle, high-craft) */
     .banner {
-      background: linear-gradient(135deg, rgba(255, 149, 0, 0.24), rgba(79, 140, 255, 0.22));
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 18px; padding: 13px 14px; margin-bottom: 8px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(240, 192, 89, 0.05));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 8px;
     }
     .banner-badge {
-      display: inline-block; font-size: 10px; font-weight: 900;
-      background: var(--gold); color: #050912; border-radius: 999px;
-      padding: 2px 8px; margin-bottom: 5px;
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--gold); margin-bottom: 4px; text-transform: uppercase;
     }
-    .banner-title { font-size: 15px; font-weight: 900; margin: 0 0 2px; }
-    .banner-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin: 0; }
-    .dots { display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; }
-    .dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.24); }
-    .dot.active { width: 18px; background: var(--blue); }
+    .banner-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; letter-spacing: -0.01em; }
+    .banner-sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .dots { display: flex; gap: 5px; justify-content: center; margin-bottom: 12px; }
+    .dot { width: 5px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.16); transition: all 0.2s; }
+    .dot.active { width: 16px; background: var(--gold); }
 
+    /* Live bar */
     .live {
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 13px; padding: 9px 12px; margin-bottom: 10px; font-size: 12px;
+      background: transparent;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 2px; margin-bottom: 14px; font-size: 12px; color: var(--muted);
     }
+    .live b { color: var(--text); font-weight: 600; }
     .dot-live {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-      display: inline-block; margin-right: 6px; animation: pulseDot 1.6s infinite;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--ok);
+      display: inline-block; margin-right: 7px; animation: pulseDot 2s infinite;
+      vertical-align: middle;
     }
 
-    .mode-switch { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    /* Segmented mode switch */
+    .mode-switch {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px; margin-bottom: 14px;
+    }
     .mode-card {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 15px; padding: 11px 12px; cursor: pointer;
+      background: transparent; border: 1px solid transparent;
+      border-radius: 10px; padding: 9px 10px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .mode-card.active { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(79,140,255,0.4); }
+    .mode-card.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
 
+    /* Packages grid */
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .card {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px; cursor: pointer;
-      transition: transform 0.14s, border-color 0.2s, background 0.2s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
     }
-    .card:active { transform: scale(0.96); }
+    .card:active { transform: scale(0.98); }
     .card.active {
-      border-color: var(--gold);
-      background: linear-gradient(135deg, rgba(247,198,82,0.26), rgba(255,149,0,0.12));
+      border-color: var(--gold-border);
+      background: var(--gold-dim);
     }
-    .card-title { font-size: 15px; font-weight: 900; }
-    .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; white-space: nowrap; }
+    .card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+    .card-price { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+    .card.active .card-price { color: var(--gold); font-weight: 600; }
 
-    /* Подиум ТОП */
+    /* Podium TOP */
     .podium-wrap {
-      background: linear-gradient(180deg, rgba(24, 52, 86, 0.88), rgba(10, 22, 40, 0.94));
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 22px;
-      padding: 18px 12px 14px; margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 14px 16px; margin-bottom: 10px;
     }
     .podium {
-      display: grid; grid-template-columns: 1fr 1.14fr 1fr; gap: 8px;
+      display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px;
       align-items: end;
     }
     .pod-col { display: flex; flex-direction: column; align-items: center; }
     .pod-ring {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: rgba(247,198,82,0.14); border: 2px solid rgba(247,198,82,0.55);
-      display: grid; place-items: center; font-size: 20px; font-weight: 900; color: var(--gold);
-      margin-bottom: 6px;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #141821; border: 1px solid var(--border-strong);
+      display: grid; place-items: center; font-size: 18px; font-weight: 600; color: var(--muted);
+      margin-bottom: 8px;
     }
-    .pod-col.first .pod-ring { width: 68px; height: 68px; border-color: var(--gold); }
+    .pod-col.first .pod-ring { width: 62px; height: 62px; border-color: var(--gold-border); color: var(--gold); }
     .pod-block {
-      width: 100%; border-radius: 14px 14px 8px 8px;
-      display: grid; place-items: center; font-size: 22px; font-weight: 950; color: #091322;
+      width: 100%; border-radius: 12px 12px 6px 6px;
+      display: grid; place-items: center; font-size: 18px; font-weight: 700;
+      border: 1px solid var(--border);
     }
-    .pod-col.second .pod-block { height: 68px; background: linear-gradient(180deg, #e2e8f0, #94a3b8); }
-    .pod-col.first .pod-block { height: 92px; background: linear-gradient(180deg, #ffe38a, #d99b1e); }
-    .pod-col.third .pod-block { height: 56px; background: linear-gradient(180deg, #f3b88b, #b4693a); }
+    .pod-col.second .pod-block { height: 62px; background: rgba(255,255,255,0.06); color: #cbd5e1; }
+    .pod-col.first .pod-block { height: 84px; background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+    .pod-col.third .pod-block { height: 50px; background: rgba(255,255,255,0.03); color: #9ca3af; }
     .pos-bar {
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 14px; margin-bottom: 10px; font-size: 13px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px;
     }
     .empty-box {
-      background: var(--glass); border: 1px dashed rgba(255,255,255,0.2);
-      border-radius: 18px; padding: 20px 16px; text-align: center;
+      background: var(--surface); border: 1px dashed var(--border-strong);
+      border-radius: 16px; padding: 22px 16px; text-align: center;
     }
 
-    /* Кошелёк */
+    /* Wallet */
     .wallet-hero {
-      border-radius: 20px; padding: 16px; margin-bottom: 10px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13;
+      border-radius: 18px; padding: 18px 16px; margin-bottom: 10px;
+      background: linear-gradient(145deg, #1b1e28, #12151c);
+      border: 1px solid var(--gold-border);
+      color: var(--text);
     }
-    .wallet-val { font-size: 28px; font-weight: 950; margin-top: 4px; }
-    .wallet-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .wallet-val { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; color: var(--gold); }
+    .wallet-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      border-radius: 12px; padding: 3px; margin-bottom: 10px;
+    }
     .w-tab {
-      border: 1px solid var(--border); background: var(--glass); color: var(--text);
-      border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 9px; padding: 8px 6px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .w-tab.active { border-color: var(--gold); color: var(--gold); }
-    .amt-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .w-tab.active { background: var(--surface-2); color: var(--text); }
+    .amt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
     .amt-chip {
-      border: 1px solid var(--border); background: rgba(5,9,18,0.72);
-      color: var(--text); border-radius: 11px; padding: 8px 12px;
-      font-weight: 800; font-size: 12px; cursor: pointer;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.3);
+      color: var(--muted); border-radius: 10px; padding: 7px 11px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
     }
-    .amt-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(247,198,82,0.16); }
+    .amt-chip.active { border-color: var(--gold-border); color: var(--gold); background: var(--gold-dim); }
 
     .req-box {
-      background: rgba(5,9,18,0.82); border: 1px solid rgba(247,198,82,0.45);
-      border-radius: 16px; padding: 12px; margin-top: 10px;
+      background: rgba(0,0,0,0.45); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 12px; margin-top: 12px;
     }
     .req-line {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--border);
+      padding: 9px 0; border-bottom: 1px solid var(--border);
     }
     .req-line:last-child { border-bottom: none; }
     .copy-mini {
-      border: 1px solid var(--border); background: rgba(255,255,255,0.08);
-      color: var(--gold); border-radius: 9px; padding: 6px 10px;
-      font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--text); border-radius: 9px; padding: 6px 10px;
+      font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;
     }
     .timer-pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      background: rgba(247,198,82,0.18); color: var(--gold); font-weight: 900; font-size: 12px;
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      background: var(--gold-dim); color: var(--gold); font-weight: 600; font-size: 11px;
     }
 
-    .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    /* Profile */
+    .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .lang-btn {
-      border: 1px solid var(--border); background: rgba(5,9,18,0.7);
-      color: var(--muted); border-radius: 12px; padding: 10px 6px;
-      font-weight: 800; font-size: 12px; cursor: pointer;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.3);
+      color: var(--muted); border-radius: 10px; padding: 9px 6px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .lang-btn.active {
-      border-color: var(--gold); color: #060a13;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      border-color: var(--gold-border); color: var(--gold);
+      background: var(--gold-dim);
     }
     .ref-box {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(5,9,18,0.82); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: 12px; overflow-wrap: anywhere;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere;
     }
 
+    /* Primary action buttons */
+    .btn-primary-full {
+      width: 100%; height: 42px; border: none; border-radius: 12px;
+      background: var(--gold); color: #0b0d12;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    /* Toast */
     .receipt-toast {
-      position: fixed; left: 12px; right: 12px; top: 12px; z-index: 60;
-      max-width: 516px; margin: 0 auto;
-      background: rgba(15, 27, 48, 0.96); border: 1px solid rgba(247,198,82,0.65);
-      border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.45;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5); animation: fadeUp 0.2s ease both;
+      position: fixed; left: 14px; right: 14px; top: 14px; z-index: 60;
+      max-width: 492px; margin: 0 auto;
+      background: #141821; border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.45;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.6); animation: fadeUp 0.18s ease both;
     }
 
+    /* Checkout bar */
     .checkout {
-      position: fixed; left: 10px; right: 10px; bottom: 88px;
-      max-width: 520px; margin: 0 auto;
-      background: rgba(9, 16, 31, 0.96); backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
-      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: fixed; left: 12px; right: 12px; bottom: 84px;
+      max-width: 496px; margin: 0 auto;
+      background: rgba(15, 18, 24, 0.94); backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong); border-radius: 16px;
+      padding: 10px 12px 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       z-index: 20;
     }
     .btn-order {
-      border: none; border-radius: 14px; padding: 13px 22px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #060a13; font-weight: 900; font-size: 14px; cursor: pointer;
+      border: none; border-radius: 12px; padding: 12px 22px; flex-shrink: 0;
+      background: var(--gold);
+      color: #0b0d12; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .btn-order:disabled { opacity: 0.45; }
+    .btn-order:disabled { opacity: 0.4; }
 
+    /* Bottom nav */
     .nav {
-      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 70px;
-      max-width: 520px; margin: 0 auto;
-      background: rgba(8, 14, 28, 0.96); backdrop-filter: blur(22px);
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 22px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; z-index: 30;
+      position: fixed; left: 12px; right: 12px; bottom: 12px; height: 64px;
+      max-width: 496px; margin: 0 auto;
+      background: rgba(15, 18, 24, 0.94); backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong); border-radius: 18px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; z-index: 30;
     }
     .nav-btn {
-      border: none; background: transparent; color: var(--muted); border-radius: 17px;
+      border: none; background: transparent; color: var(--muted); border-radius: 13px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; gap: 3px; cursor: pointer;
+      font-size: 11px; font-weight: 600; gap: 2px; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
-    .nav-btn span:first-child { font-size: 20px; line-height: 1; }
+    .nav-btn span:first-child { font-size: 18px; line-height: 1; }
     .nav-btn.active {
-      background: linear-gradient(135deg, var(--blue), var(--purple));
-      color: #fff;
+      background: var(--surface-2);
+      color: var(--gold);
     }
   </style>
 </head>
@@ -304,6 +355,7 @@
       </div>
     </div>
 
+    <!-- STARS -->
     <section id="view-stars" class="anim">
       <div class="panel">
         <label class="label" id="lbl-who" for="username-stars">Кому отправляем (@username)</label>
@@ -322,30 +374,41 @@
 
       <div class="live">
         <div><span class="dot-live"></span><b>LIVE</b> • Приём заявок 24/7</div>
-        <span style="color:var(--gold);font-weight:800;">от 50 ⭐</span>
+        <span style="color:var(--gold);font-weight:600;">от 50 ⭐</span>
       </div>
 
       <div class="mode-switch">
         <div class="mode-card active" id="mc-stars">
-          <div style="font-weight:900;font-size:14px;">⭐ Stars</div>
-          <div class="u-id">Пакеты и своё число</div>
+          <div style="font-weight:600;font-size:13px;">⭐ Stars</div>
+          <div class="u-id" id="mc-stars-sub">Пакеты и своё число</div>
         </div>
         <div class="mode-card" id="mc-prem">
-          <div style="font-weight:900;font-size:14px;">💎 Premium</div>
-          <div class="u-id">3, 6 и 12 месяцев</div>
+          <div style="font-weight:600;font-size:13px;">💎 Premium</div>
+          <div class="u-id" id="mc-prem-sub">3, 6 и 12 месяцев</div>
         </div>
       </div>
 
       <div class="label" id="lbl-packs-s">Пакеты Telegram Stars</div>
       <div class="grid-2" id="stars-grid"></div>
 
-      <div class="panel" style="margin-top:8px;">
+      <div class="panel" style="margin-top:10px;">
         <label class="label" id="lbl-custom" for="custom-stars">Своё количество Stars (от 50, по 240 UZS)</label>
         <input id="custom-stars" type="number" min="50" step="1" placeholder="Например: 55, 75, 120..." />
         <div class="hint" id="custom-hint">Минимум — 50 Stars.</div>
       </div>
+
+      <div class="panel">
+        <div class="label" id="lbl-trust">Доверие и гарантии</div>
+        <div style="display:grid;gap:7px;font-size:13px;color:var(--text);margin-bottom:12px;">
+          <div><span style="color:var(--ok);font-weight:700;margin-right:4px;">✓</span> <span id="tr-1">Без пароля и входа в аккаунт</span></div>
+          <div><span style="color:var(--ok);font-weight:700;margin-right:4px;">✓</span> <span id="tr-2">Ручная проверка каждого чека</span></div>
+          <div><span style="color:var(--ok);font-weight:700;margin-right:4px;">✓</span> <span id="tr-3">Поддержка в боте 24/7</span></div>
+        </div>
+        <button class="btn-self" type="button" id="btn-reviews" style="width:100%;height:40px;">Отзывы в VERO • UZ →</button>
+      </div>
     </section>
 
+    <!-- PREMIUM -->
     <section id="view-premium" class="hidden anim">
       <div class="panel">
         <label class="label" id="lbl-who-p" for="username-premium">Кому отправляем (@username)</label>
@@ -358,16 +421,17 @@
       <div id="premium-grid" style="display:grid;gap:8px;"></div>
     </section>
 
+    <!-- ТОП -->
     <section id="view-top" class="hidden anim">
       <div class="podium-wrap">
-        <div class="label" style="text-align:center;margin-bottom:14px;" id="lbl-top">🏆 ТОП ПОКУПАТЕЛЕЙ</div>
+        <div class="label" style="text-align:center;margin-bottom:16px;" id="lbl-top">🏆 ТОП ПОКУПАТЕЛЕЙ</div>
         <div class="podium">
           <div class="pod-col second">
             <div class="pod-ring">?</div>
             <div class="pod-block">2</div>
           </div>
           <div class="pod-col first">
-            <div style="font-size:22px;margin-bottom:2px;">👑</div>
+            <div style="font-size:18px;margin-bottom:4px;">👑</div>
             <div class="pod-ring">?</div>
             <div class="pod-block">1</div>
           </div>
@@ -378,19 +442,20 @@
         </div>
       </div>
       <div class="pos-bar">
-        <span style="color:var(--muted);font-weight:800;" id="lbl-pos">Ваша позиция</span>
+        <span style="color:var(--muted);font-weight:500;" id="lbl-pos">Ваша позиция</span>
         <b style="color:var(--gold);">—</b>
       </div>
       <div class="empty-box">
-        <div style="font-size:36px;margin-bottom:6px;">🤷‍♂️</div>
-        <div style="font-size:15px;font-weight:900;" id="lbl-empty-top">Пока нет покупателей</div>
+        <div style="font-size:32px;margin-bottom:6px;">🤷‍♂️</div>
+        <div style="font-size:14px;font-weight:600;" id="lbl-empty-top">Пока нет покупателей</div>
         <div class="hint" id="txt-empty-top">Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.</div>
       </div>
     </section>
 
+    <!-- КОШЕЛЁК -->
     <section id="view-wallet" class="hidden anim">
       <div class="wallet-hero">
-        <div style="font-size:11px;font-weight:900;opacity:.8;" id="lbl-bal">БАЛАНС (ЛОКАЛЬНЫЙ)</div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--muted);" id="lbl-bal">БАЛАНС (ЛОКАЛЬНЫЙ)</div>
         <div class="wallet-val" id="wallet-bal">0 UZS</div>
       </div>
 
@@ -404,7 +469,7 @@
         <label class="label" id="lbl-topup" for="topup-val">Сумма пополнения (до 350 000 UZS)</label>
         <input id="topup-val" type="number" min="1000" max="350000" step="1000" value="50000" />
         <div class="amt-chips" id="amt-chips"></div>
-        <button class="btn-self" style="width:100%;height:44px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#060a13;" id="btn-create-invoice" type="button">Перейти к оплате</button>
+        <button class="btn-primary-full" id="btn-create-invoice" type="button">Перейти к оплате</button>
 
         <div class="req-box hidden" id="req-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -414,19 +479,19 @@
           <div class="req-line">
             <div>
               <div class="u-id" id="lbl-sum-pay">Сумма</div>
-              <b id="req-sum" style="color:var(--gold);font-size:16px;">50 000 UZS</b>
+              <b id="req-sum" style="color:var(--gold);font-size:15px;">50 000 UZS</b>
             </div>
             <button class="copy-mini" id="copy-sum" type="button">Копировать</button>
           </div>
           <div class="req-line">
             <div>
               <div class="u-id" id="lbl-card">Карта</div>
-              <b id="req-card" style="font-size:15px;letter-spacing:0.6px;">4413 5976 1437 1514</b>
+              <b id="req-card" style="font-size:14px;letter-spacing:0.5px;">4413 5976 1437 1514</b>
             </div>
             <button class="copy-mini" id="copy-card" type="button">Копировать</button>
           </div>
           <div class="hint" id="req-note">Оплата проверяется вручную по чеку в боте.</div>
-          <button class="copy-mini" style="width:100%;margin-top:10px;padding:11px;" id="btn-cancel-pay" type="button">Отмена</button>
+          <button class="copy-mini" style="width:100%;margin-top:10px;padding:10px;" id="btn-cancel-pay" type="button">Отмена</button>
         </div>
       </div>
 
@@ -436,19 +501,20 @@
       </div>
     </section>
 
+    <!-- ПРОФИЛЬ -->
     <section id="view-profile" class="hidden anim">
       <div class="panel">
         <div class="card-title" id="prof-name">VERO • UZ</div>
-        <div class="u-id" id="prof-meta">ID: —</div>
+        <div class="u-id" id="prof-meta" style="margin-top:2px;">ID: —</div>
       </div>
 
       <div class="panel">
         <div class="label" id="lbl-ref">Реферальная ссылка</div>
-        <div class="ref-box" style="margin-bottom:8px;">
+        <div class="ref-box" style="margin-bottom:10px;">
           <span id="ref-link">https://t.me/veropremiumbot?start=ref_guest</span>
           <button class="copy-mini" id="copy-ref" type="button">Копировать</button>
         </div>
-        <button class="btn-self" style="width:100%;height:42px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#060a13;" id="btn-copy-bot" type="button">Скопировать ссылку на бота</button>
+        <button class="btn-primary-full" id="btn-copy-bot" type="button">Скопировать ссылку на бота</button>
       </div>
 
       <div class="panel">
@@ -470,7 +536,7 @@
   <div class="checkout" id="checkout-bar">
     <div>
       <div class="u-id" id="sum-title">50 Stars</div>
-      <div class="card-price" style="font-size:17px;" id="sum-price">13 000 UZS</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);margin-top:1px;" id="sum-price">13 000 UZS</div>
     </div>
     <button class="btn-order" id="btn-checkout" type="button">Оформить</button>
   </div>
@@ -484,6 +550,7 @@
 
   <script>
     const BOT_USERNAME = "veropremiumbot";
+    const REVIEWS_URL = "https://t.me/veropremiumbot"; // Замени на ссылку твоего канала с отзывами
     const API_BASE = "https://vero-stars-bot-production.up.railway.app";
     const CARD_NUMBER = "4413 5976 1437 1514";
     const STAR_RATE = 240;
@@ -503,6 +570,12 @@
       ru: {
         who: "Кому отправляем (@username)", self: "себе", packs: "Пакеты Telegram Stars",
         custom: "Своё количество Stars (от 50, по 240 UZS)", min: "Минимум — 50 Stars.",
+        mcStarsSub: "Пакеты и своё число", mcPremSub: "3, 6 и 12 месяцев",
+        trust: "Доверие и гарантии",
+        tr1: "Без пароля и входа в аккаунт",
+        tr2: "Ручная проверка каждого чека",
+        tr3: "Поддержка в боте 24/7",
+        reviewsBtn: "Отзывы в VERO • UZ →",
         bal: "БАЛАНС (ЛОКАЛЬНЫЙ)", topup: "Сумма пополнения (до 350 000 UZS)",
         showReq: "Перейти к оплате", reqTitle: "Данные перевода", sumPay: "Сумма", card: "Карта",
         copy: "Копировать", reqNote: "Оплата проверяется вручную по чеку в боте.", cancel: "Отмена",
@@ -517,6 +590,12 @@
       uz: {
         who: "Kimga yuboramiz (@username)", self: "o'zimga", packs: "Telegram Stars paketlari",
         custom: "Boshqa miqdor (50 dan, 240 UZS)", min: "Minimum — 50 Stars.",
+        mcStarsSub: "Paketlar va o'z soningiz", mcPremSub: "3, 6 va 12 oy",
+        trust: "Ishonch va kafolatlar",
+        tr1: "Parol va akkauntga kirmasdan",
+        tr2: "Har bir chek qo'lda tekshiriladi",
+        tr3: "Botda 24/7 qo'llab-quvvatlash",
+        reviewsBtn: "VERO • UZ sharhlari →",
         bal: "BALANS (LOKAL)", topup: "To'ldirish summasi (350 000 UZS gacha)",
         showReq: "To'lovga o'tish", reqTitle: "O'tkazma ma'lumotlari", sumPay: "Summa", card: "Karta",
         copy: "Nusxalash", reqNote: "To'lov botda chek orqali qo'lda tekshiriladi.", cancel: "Bekor",
@@ -531,6 +610,12 @@
       en: {
         who: "Recipient (@username)", self: "self", packs: "Telegram Stars packages",
         custom: "Custom Stars (from 50, 240 UZS)", min: "Minimum — 50 Stars.",
+        mcStarsSub: "Packs & custom amount", mcPremSub: "3, 6 & 12 months",
+        trust: "Trust & guarantees",
+        tr1: "No password or login required",
+        tr2: "Manual receipt verification",
+        tr3: "24/7 bot support",
+        reviewsBtn: "Reviews in VERO • UZ →",
         bal: "BALANCE (LOCAL)", topup: "Top up amount (up to 350,000 UZS)",
         showReq: "Proceed to payment", reqTitle: "Transfer details", sumPay: "Amount", card: "Card",
         copy: "Copy", reqNote: "Payment is verified manually via receipt in the bot.", cancel: "Cancel",
@@ -545,19 +630,20 @@
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
+    // Лёгкий фоновый снег
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let w, h, flakes = [];
     function resizeSnow() {
       w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 34 }, () => ({
+      flakes = Array.from({ length: 24 }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 2 + 0.6, s: Math.random() * 0.55 + 0.2, d: Math.random() * 0.35 - 0.17,
+        r: Math.random() * 1.4 + 0.5, s: Math.random() * 0.4 + 0.15, d: Math.random() * 0.25 - 0.12,
       }));
     }
     function tickSnow() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
       flakes.forEach((f) => {
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
         f.y += f.s; f.x += f.d;
@@ -572,7 +658,7 @@
 
     function showToast(html, isErr = false) {
       const t = document.getElementById("toast");
-      t.style.borderColor = isErr ? "rgba(255,93,108,0.8)" : "rgba(247,198,82,0.75)";
+      t.style.borderColor = isErr ? "rgba(248,113,113,0.6)" : "var(--gold-border)";
       t.innerHTML = html; t.classList.remove("hidden");
       haptic(isErr ? "error" : "success");
       clearTimeout(showToast._tm);
@@ -633,6 +719,11 @@
         if (val) { uname = val; localStorage.setItem("vero_u", val); uStars.value = "@" + val; uPrem.value = "@" + val; }
       };
     });
+
+    document.getElementById("btn-reviews").onclick = () => {
+      if (tg?.openTelegramLink) tg.openTelegramLink(REVIEWS_URL);
+      else window.open(REVIEWS_URL, "_blank");
+    };
 
     const STARS_PACKAGES = [
       { amount: 50, price: 13000 }, { amount: 100, price: 24000 },
@@ -757,7 +848,7 @@
     function renderHist() {
       const list = getHist();
       const html = list.length
-        ? list.map((o) => `<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
+        ? list.map((o) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
         : `<div class="hint">${I18N[lang].histEmpty}</div>`;
       document.getElementById("prof-history").innerHTML = html;
       document.getElementById("wallet-history").innerHTML = html;
@@ -820,6 +911,13 @@
       document.getElementById("lbl-packs-s").textContent = t.packs;
       document.getElementById("lbl-custom").textContent = t.custom;
       document.getElementById("custom-hint").textContent = t.min;
+      document.getElementById("mc-stars-sub").textContent = t.mcStarsSub;
+      document.getElementById("mc-prem-sub").textContent = t.mcPremSub;
+      document.getElementById("lbl-trust").textContent = t.trust;
+      document.getElementById("tr-1").textContent = t.tr1;
+      document.getElementById("tr-2").textContent = t.tr2;
+      document.getElementById("tr-3").textContent = t.tr3;
+      document.getElementById("btn-reviews").textContent = t.reviewsBtn;
       document.getElementById("lbl-bal").textContent = t.bal;
       document.getElementById("lbl-topup").textContent = t.topup;
       document.getElementById("btn-create-invoice").textContent = t.showReq;
