@@ -874,17 +874,41 @@
       timerId = setInterval(() => { sec--; if (sec <= 0) clearInterval(timerId); paint(); }, 1000);
     };
 
-    document.getElementById("receipt-file").addEventListener("change", (e) => {
+    function compressReceiptFile(file, maxSide = 1280, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read_error"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("image_error"));
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const c = canvas.getContext("2d");
+            c.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("receipt-file").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       const img = document.getElementById("receipt-preview");
       if (!f) { receiptDataUrl = ""; img.classList.add("hidden"); return; }
-      const reader = new FileReader();
-      reader.onload = () => {
-        receiptDataUrl = String(reader.result || "");
+      try {
+        receiptDataUrl = await compressReceiptFile(f);
         img.src = receiptDataUrl;
         img.classList.remove("hidden");
-      };
-      reader.readAsDataURL(f);
+      } catch (_) {
+        receiptDataUrl = "";
+        img.classList.add("hidden");
+        showToast("Не удалось прочитать фото", true);
+      }
     });
 
     document.getElementById("btn-send-receipt").onclick = async () => {
@@ -903,17 +927,20 @@
             photo_base64: receiptDataUrl,
           }),
         });
-        const data = await res.json().catch(() => ({}));
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch (_) {}
         if (!res.ok || !data.ok) {
-          showToast("Не удалось отправить чек", true);
+          const reason = data.error || raw.slice(0, 120) || "unknown";
+          showToast(`Не удалось отправить чек (HTTP ${res.status}): ${reason}`, true);
         } else {
           showToast(`✓ Чек отправлен (${data.topup_id || ""}). Ожидайте зачисления.`);
           receiptDataUrl = "";
           document.getElementById("receipt-file").value = "";
           document.getElementById("receipt-preview").classList.add("hidden");
         }
-      } catch (_) {
-        showToast("Ошибка сети при отправке чека", true);
+      } catch (err) {
+        showToast(`Ошибка сети при отправке чека: ${err?.message || err}`, true);
       } finally {
         btn.disabled = false;
       }
