@@ -151,7 +151,6 @@
     .card-title { font-size: 15px; font-weight: 900; }
     .card-price { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; white-space: nowrap; }
 
-    /* Top podium */
     .podium {
       display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px;
       align-items: end; margin-bottom: 10px;
@@ -167,14 +166,13 @@
     }
     .pod-num { font-size: 20px; font-weight: 950; color: var(--gold); }
     .pod-name { font-size: 13px; font-weight: 800; margin-top: 4px; overflow-wrap: anywhere; }
-    .pod-val { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pod-val { font-size: 16px; margin-top: 4px; }
     .rank-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--glass); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 14px; margin-bottom: 7px; font-size: 13px;
     }
 
-    /* Wallet */
     .wallet-hero {
       border-radius: 20px; padding: 16px; margin-bottom: 10px;
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
@@ -292,7 +290,6 @@
       </div>
     </div>
 
-    <!-- STARS -->
     <section id="view-stars" class="anim">
       <div class="panel">
         <label class="label" id="lbl-who" for="username-stars">Кому отправляем (@username)</label>
@@ -334,7 +331,6 @@
       </div>
     </section>
 
-    <!-- PREMIUM -->
     <section id="view-premium" class="hidden anim">
       <div class="panel">
         <label class="label" id="lbl-who-p" for="username-premium">Кому отправляем Premium (@username)</label>
@@ -346,14 +342,12 @@
       <div id="premium-grid" style="display:grid;gap:8px;"></div>
     </section>
 
-    <!-- TOP (подиум в стиле референса + динамика из заказов) -->
     <section id="view-top" class="hidden anim">
       <div class="label" id="lbl-top">ТОП ПОКУПАТЕЛЕЙ</div>
       <div class="podium" id="top-podium"></div>
       <div id="top-list"></div>
     </section>
 
-    <!-- WALLET -->
     <section id="view-wallet" class="hidden anim">
       <div class="wallet-hero">
         <div style="font-size:11px;font-weight:900;opacity:.8;" id="lbl-bal">БАЛАНС</div>
@@ -385,13 +379,12 @@
             </div>
             <button class="copy-mini" id="copy-card" type="button">Копировать</button>
           </div>
-          <div class="hint" id="req-note">Скопируйте реквизиты, переведите сумму и отправьте скриншот чека в чат бота. Баланс обновит админ командой /addbalance.</div>
+          <div class="hint" id="req-note">Скопируйте реквизиты, переведите сумму и отправьте скриншот чека в чат бота.</div>
           <button class="copy-mini" style="width:100%;margin-top:10px;padding:11px;" id="btn-cancel-pay" type="button">Отмена</button>
         </div>
       </div>
     </section>
 
-    <!-- PROFILE -->
     <section id="view-profile" class="hidden anim">
       <div class="panel">
         <div class="card-title" id="prof-name">VERO • STARS</div>
@@ -446,6 +439,7 @@
 
   <script>
     const BOT_USERNAME = "veropremiumbot";
+    const API_BASE = "https://vero-stars-bot-production.up.railway.app";
     const CARD_NUMBER = "4413 5976 1437 1514";
     const STAR_RATE = 240;
 
@@ -462,7 +456,7 @@
         checkout: "Оформить", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
         copied: (x) => `✓ Скопировано: ${x}`,
         noFunds: (need) => `Не хватает баланса. Нужно ещё ${need} — пополните через «+».`,
-        paidOk: (t, u, s, left) => `✓ Оплачено: ${t} → @${u} (${s}). Остаток: ${left}. Заявка скопирована для бота.`,
+        paidOk: (t, u, s, left, sent) => `✓ Оплачено: ${t} → @${u} (${s}). Остаток: ${left}. ${sent ? "Заявка отправлена админу." : "Заявка скопирована для бота."}`,
       },
       uz: {
         who: "Kimga yuboramiz (@username)", self: "o'zimga", custom: "Boshqa miqdor (50 dan, 240 UZS)",
@@ -476,7 +470,7 @@
         checkout: "Rasmiylashtirish", navStars: "Stars", navTop: "Top", navProf: "Profil",
         copied: (x) => `✓ Nusxalandi: ${x}`,
         noFunds: (need) => `Balans yetarli emas. Yana ${need} kerak — «+» orqali to'ldiring.`,
-        paidOk: (t, u, s, left) => `✓ To'landi: ${t} → @${u} (${s}). Qoldiq: ${left}. Matn buferga nusxalandi.`,
+        paidOk: (t, u, s, left, sent) => `✓ To'landi: ${t} → @${u} (${s}). Qoldiq: ${left}. ${sent ? "Ariza adminga yuborildi." : "Matn buferga nusxalandi."}`,
       },
       en: {
         who: "Recipient (@username)", self: "self", custom: "Custom Stars (from 50, 240 UZS)",
@@ -490,12 +484,11 @@
         checkout: "Checkout", navStars: "Stars", navTop: "Top", navProf: "Profile",
         copied: (x) => `✓ Copied: ${x}`,
         noFunds: (need) => `Insufficient balance. Need ${need} more — top up via «+».`,
-        paidOk: (t, u, s, left) => `✓ Paid: ${t} → @${u} (${s}). Left: ${left}. Receipt text copied.`,
+        paidOk: (t, u, s, left, sent) => `✓ Paid: ${t} → @${u} (${s}). Left: ${left}. ${sent ? "Sent to admin." : "Receipt text copied."}`,
       },
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
-    // Snow
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let w, h, flakes = [];
@@ -526,10 +519,9 @@
       t.style.borderColor = isErr ? "rgba(255,93,108,0.8)" : "rgba(247,198,82,0.75)";
       t.innerHTML = html; t.classList.remove("hidden");
       clearTimeout(showToast._tm);
-      showToast._tm = setTimeout(() => t.classList.add("hidden"), 4800);
+      showToast._tm = setTimeout(() => t.classList.add("hidden"), 5200);
     }
 
-    // Banner slides
     const SLIDES = [
       { badge: "⚡ БЫСТРО", title: "Заказ за 30 секунд", sub: "Выбираете пакет — оплачиваете с баланса или по реквизитам." },
       { badge: "❄ АКЦИЯ", title: "1 Stars = 240 UZS", sub: "Своё количество доступно от 50 Stars без входа в аккаунт." },
@@ -546,7 +538,6 @@
     renderBanner();
     setInterval(() => { sIdx = (sIdx + 1) % SLIDES.length; renderBanner(); }, 4200);
 
-    // Balance
     let balance = Number(localStorage.getItem("vero_bal") || "0");
     function setBalance(v) {
       balance = Math.max(0, Number(v || 0));
@@ -556,7 +547,6 @@
     }
     setBalance(balance);
 
-    // Telegram user
     const tg = window.Telegram?.WebApp;
     let uid = "guest", uname = localStorage.getItem("vero_u") || "";
     if (tg) {
@@ -652,7 +642,6 @@
       renderPackages(); updateCheckout();
     });
 
-    // Wallet invoice flow
     const AMTS = [20000, 50000, 100000, 250000, 350000];
     let pendingAmt = 50000, timerId = null;
     const chipsBox = document.getElementById("amt-chips");
@@ -695,38 +684,26 @@
     document.getElementById("copy-ref").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
     document.getElementById("btn-cancel-pay").onclick = () => { clearInterval(timerId); document.getElementById("req-box").classList.add("hidden"); };
 
-    // Orders + Top
     function getHist() { return JSON.parse(localStorage.getItem("vero_hist_v5") || "[]"); }
     function renderTop() {
       const base = [
-        { name: "Mahmud", spent: 209000 },
-        { name: "Sardor", spent: 137750 },
-        { name: "Diyor", spent: 104500 },
-        { name: "Kayumov", spent: 60800 },
-        { name: "Yusufjonov", spent: 57000 },
-        { name: "Saman", spent: 47500 },
+        { name: "Mahmud" }, { name: "Sardor" }, { name: "Diyor" },
+        { name: "Kayumov" }, { name: "Yusufjonov" }, { name: "Saman" },
       ];
-      const map = new Map(base.map((x) => [x.name, x.spent]));
-      getHist().forEach((o) => {
-        const key = o.username ? "@" + o.username : "Покупатель";
-        map.set(key, (map.get(key) || 0) + Number(o.price || 0));
-      });
-      const sorted = [...map.entries()].map(([name, spent]) => ({ name, spent })).sort((a, b) => b.spent - a.spent);
-      const top3 = sorted.slice(0, 3);
-      const orderPod = [top3[1], top3[0], top3[2]].filter(Boolean);
+      const top3 = [base[1], base[0], base[2]];
       const medals = [2, 1, 3];
-      document.getElementById("top-podium").innerHTML = orderPod.map((p, idx) => `
+      document.getElementById("top-podium").innerHTML = top3.map((p, idx) => `
         <div class="pod-card ${medals[idx] === 1 ? "first" : ""}">
           <div>${medals[idx] === 1 ? "👑" : ""}</div>
           <div class="pod-num">${medals[idx]}</div>
           <div class="pod-name">${p.name}</div>
-          <div class="pod-val">${fmt(p.spent)}</div>
+          <div class="pod-val">🤷‍♂️</div>
         </div>
       `).join("");
-      document.getElementById("top-list").innerHTML = sorted.slice(3, 10).map((p, i) => `
+      document.getElementById("top-list").innerHTML = base.slice(3).map((p, i) => `
         <div class="rank-row">
           <div><b>${i + 4}.</b> ${p.name}</div>
-          <b style="color:var(--gold)">${fmt(p.spent)}</b>
+          <span>🤷‍♂️</span>
         </div>
       `).join("");
     }
@@ -750,7 +727,6 @@
         return;
       }
 
-      // Реальное списание с баланса
       setBalance(balance - o.price);
 
       const list = getHist();
@@ -767,10 +743,26 @@
         `Покупатель ID: ${uid}`;
       try { await navigator.clipboard.writeText(receiptText); } catch (_) {}
 
-      if (tg?.sendData) {
-        try { tg.sendData(JSON.stringify({ kind: "order", orderId, uid, ...o })); } catch (_) {}
+      let sent = false;
+      try {
+        const res = await fetch(`${API_BASE}/api/order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            uid,
+            orderId,
+            title: o.title,
+            username: o.username,
+            price: o.price,
+          }),
+        });
+        sent = res.ok;
+      } catch (_) {
+        sent = false;
       }
-      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance)));
+
+      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance), sent));
     };
 
     function applyLang() {
