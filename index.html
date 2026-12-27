@@ -52,6 +52,10 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
     .anim { animation: fadeUp 0.18s ease-out both; }
     .hidden { display: none !important; }
 
@@ -87,18 +91,12 @@
 
     /* Home Hub */
     .home-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;
     }
     .btn-hub-gold {
       height: 46px; border: none; border-radius: 14px;
       background: var(--gold); color: #0b0d12;
       font-weight: 700; font-size: 14px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-hub-dark {
-      height: 46px; border: 1px solid var(--border-strong); border-radius: 14px;
-      background: var(--surface-2); color: var(--text);
-      font-weight: 600; font-size: 14px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .hero-tile {
@@ -133,6 +131,50 @@
     }
     .hub-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
     .hub-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Рекламный бегущий баннер */
+    .ad-banner {
+      background: linear-gradient(135deg, rgba(240, 192, 89, 0.08), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 0;
+      margin-top: 2px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+    .ad-banner:active { border-color: var(--gold-border); }
+    .ad-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px 8px; font-size: 11px; color: var(--muted); font-weight: 600;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .ad-head span:last-child { color: var(--gold); text-transform: none; letter-spacing: 0; }
+    .ad-marquee-wrap {
+      overflow: hidden; white-space: nowrap;
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .ad-track {
+      display: inline-flex; align-items: center; gap: 10px;
+      animation: marqueeMove 18s linear infinite;
+      will-change: transform;
+      padding-left: 10px;
+    }
+    .ad-banner:active .ad-track { animation-play-state: paused; }
+    .ad-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px; font-weight: 600; color: var(--text);
+    }
+    .ad-chip.ad-cta {
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
 
     /* Panels & Inputs */
     .panel {
@@ -172,7 +214,7 @@
       display: flex; align-items: center; justify-content: space-between;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 10px 2px; margin-bottom: 14px; font-size: 12px; color: var(--muted);
+      padding: 10px 2px; margin-bottom: 12px; font-size: 12px; color: var(--muted);
     }
     .live b { color: var(--text); font-weight: 600; }
     .dot-live {
@@ -372,7 +414,6 @@
     <section id="view-home" class="anim">
       <div class="home-actions">
         <button class="btn-hub-gold" id="hub-buy-stars" type="button">★ <span id="lbl-buy-stars">Купить Stars</span></button>
-        <button class="btn-hub-dark" id="hub-prices" type="button">💎 <span id="lbl-prices">Цены</span></button>
       </div>
 
       <div class="hero-tile" id="hub-hero-stars">
@@ -409,6 +450,26 @@
       <div class="live">
         <div><span class="dot-live"></span><b>LIVE</b> • Приём заявок 24/7</div>
         <span style="color:var(--gold);font-weight:600;">1 ⭐ = 240 UZS</span>
+      </div>
+
+      <!-- Двигающийся рекламный баннер -->
+      <div class="ad-banner" id="ad-banner">
+        <div class="ad-head">
+          <span id="lbl-ad-head">Основной канал</span>
+          <span id="lbl-ad-go">Перейти в навигацию →</span>
+        </div>
+        <div class="ad-marquee-wrap">
+          <div class="ad-track">
+            <span class="ad-chip">🎮 Робуксы</span>
+            <span class="ad-chip">🔫 UC пабг</span>
+            <span class="ad-chip">🚗 Блек раша</span>
+            <span class="ad-chip ad-cta">📢 Тут могла быть ваша реклама</span>
+            <span class="ad-chip">🎮 Робуксы</span>
+            <span class="ad-chip">🔫 UC пабг</span>
+            <span class="ad-chip">🚗 Блек раша</span>
+            <span class="ad-chip ad-cta">📢 Тут могла быть ваша реклама</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -575,6 +636,7 @@
 
   <script>
     const BOT_USERNAME = "veropremiumbot";
+    const CHANNEL_NAV_URL = "https://t.me/veromarketuz/1109";
     const API_BASE = "https://vero-stars-bot-production.up.railway.app";
     const CARD_NUMBER = "4413 5976 1437 1514";
     const STAR_RATE = 240;
@@ -593,9 +655,10 @@
     const I18N = {
       ru: {
         navHome: "Главная", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
-        buyStars: "Купить Stars", prices: "Цены", heroSub: "Любое количество, в сумах • от 50 ⭐",
+        buyStars: "Купить Stars", heroSub: "Любое количество, в сумах • от 50 ⭐",
         hubPrem: "3, 6 и 12 месяцев", hubWalT: "Кошелёк", hubWalS: "Пополнение",
         hubTopT: "Топ", hubTopS: "Рейтинг 2-1-3", hubRefT: "Рефералы", hubRefS: "Бонус 5%",
+        adHead: "Основной канал", adGo: "Перейти в навигацию →",
         who: "Кому отправляем (@username)", self: "себе", packs: "Пакеты Telegram Stars",
         custom: "Своё количество Stars (от 50, по 240 UZS)", min: "Минимум — 50 Stars.",
         bal: "БАЛАНС (ЛОКАЛЬНЫЙ)", topup: "Сумма пополнения (до 350 000 UZS)",
@@ -611,9 +674,10 @@
       },
       uz: {
         navHome: "Asosiy", navStars: "Stars", navTop: "Top", navProf: "Profil",
-        buyStars: "Stars olish", prices: "Narxlar", heroSub: "Istalgan miqdor, so'mda • 50 ⭐ dan",
+        buyStars: "Stars olish", heroSub: "Istalgan miqdor, so'mda • 50 ⭐ dan",
         hubPrem: "3, 6 va 12 oy", hubWalT: "Hamyon", hubWalS: "To'ldirish",
         hubTopT: "Top", hubTopS: "Reyting 2-1-3", hubRefT: "Referallar", hubRefS: "Bonus 5%",
+        adHead: "Asosiy kanal", adGo: "Navigatsiyaga o'tish →",
         who: "Kimga yuboramiz (@username)", self: "o'zimga", packs: "Telegram Stars paketlari",
         custom: "Boshqa miqdor (50 dan, 240 UZS)", min: "Minimum — 50 Stars.",
         bal: "BALANS (LOKAL)", topup: "To'ldirish summasi (350 000 UZS gacha)",
@@ -629,9 +693,10 @@
       },
       en: {
         navHome: "Home", navStars: "Stars", navTop: "Top", navProf: "Profile",
-        buyStars: "Buy Stars", prices: "Prices", heroSub: "Any amount, in UZS • from 50 ⭐",
+        buyStars: "Buy Stars", heroSub: "Any amount, in UZS • from 50 ⭐",
         hubPrem: "3, 6 & 12 months", hubWalT: "Wallet", hubWalS: "Top up",
         hubTopT: "Top", hubTopS: "Ranking 2-1-3", hubRefT: "Referrals", hubRefS: "5% Bonus",
+        adHead: "Main channel", adGo: "Open navigation →",
         who: "Recipient (@username)", self: "self", packs: "Telegram Stars packages",
         custom: "Custom Stars (from 50, 240 UZS)", min: "Minimum — 50 Stars.",
         bal: "BALANCE (LOCAL)", topup: "Top up amount (up to 350,000 UZS)",
@@ -648,7 +713,7 @@
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
-    // Снег (минималистичный)
+    // Снег
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let w, h, flakes = [];
@@ -721,6 +786,13 @@
         if (val) { uname = val; localStorage.setItem("vero_u", val); uStars.value = "@" + val; uPrem.value = "@" + val; }
       };
     });
+
+    // Переход по рекламному баннеру на навигацию канала
+    document.getElementById("ad-banner").onclick = () => {
+      haptic("light");
+      if (tg?.openTelegramLink) tg.openTelegramLink(CHANNEL_NAV_URL);
+      else window.open(CHANNEL_NAV_URL, "_blank");
+    };
 
     const STARS_PACKAGES = [
       { amount: 50, price: 13000 }, { amount: 100, price: 24000 },
@@ -906,7 +978,6 @@
       document.getElementById("nav-top").textContent = t.navTop;
       document.getElementById("nav-prof").textContent = t.navProf;
       document.getElementById("lbl-buy-stars").textContent = t.buyStars;
-      document.getElementById("lbl-prices").textContent = t.prices;
       document.getElementById("lbl-hero-sub").textContent = t.heroSub;
       document.getElementById("lbl-hub-prem").textContent = t.hubPrem;
       document.getElementById("lbl-hub-wal-t").textContent = t.hubWalT;
@@ -915,6 +986,8 @@
       document.getElementById("lbl-hub-top-s").textContent = t.hubTopS;
       document.getElementById("lbl-hub-ref-t").textContent = t.hubRefT;
       document.getElementById("lbl-hub-ref-s").textContent = t.hubRefS;
+      document.getElementById("lbl-ad-head").textContent = t.adHead;
+      document.getElementById("lbl-ad-go").textContent = t.adGo;
       document.getElementById("lbl-who").textContent = t.who;
       document.getElementById("lbl-who-p").textContent = t.who;
       document.getElementById("btn-self-s").textContent = t.self;
@@ -956,7 +1029,6 @@
 
     // Переходы с главной витрины
     document.getElementById("hub-buy-stars").onclick = () => switchNav("stars");
-    document.getElementById("hub-prices").onclick = () => switchNav("stars");
     document.getElementById("hub-hero-stars").onclick = () => switchNav("stars");
     document.getElementById("hub-prem").onclick = () => switchNav("premium");
     document.getElementById("hub-wallet").onclick = () => switchNav("wallet");
@@ -966,7 +1038,7 @@
     document.addEventListener(
       "pointerdown",
       (e) => {
-        const target = e.target.closest("button, .card, .hero-tile, .hub-tile, .amt-chip, .w-tab, .balance-pill, .nav-btn");
+        const target = e.target.closest("button, .card, .hero-tile, .hub-tile, .ad-banner, .amt-chip, .w-tab, .balance-pill, .nav-btn");
         if (!target || target.disabled) return;
         if (target.id === "btn-checkout" || target.id === "hub-buy-stars") haptic("medium");
         else if (target.classList.contains("nav-btn") || target.classList.contains("card") || target.classList.contains("amt-chip") || target.classList.contains("w-tab")) haptic("selection");
