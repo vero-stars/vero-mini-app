@@ -266,6 +266,11 @@
       display: inline-block; padding: 3px 8px; border-radius: 999px;
       background: var(--gold-dim); color: var(--gold); font-weight: 600; font-size: 11px;
     }
+    .receipt-preview {
+      width: 100%; max-height: 180px; object-fit: contain;
+      border-radius: 10px; border: 1px solid var(--border); margin-top: 8px;
+      background: rgba(0,0,0,0.4);
+    }
 
     /* Profile */
     .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -455,7 +460,7 @@
     <!-- КОШЕЛЁК -->
     <section id="view-wallet" class="hidden anim">
       <div class="wallet-hero">
-        <div style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--muted);" id="lbl-bal">БАЛАНС (ЛОКАЛЬНЫЙ)</div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--muted);" id="lbl-bal">БАЛАНС</div>
         <div class="wallet-val" id="wallet-bal">0 UZS</div>
       </div>
       <div class="wallet-tabs">
@@ -481,7 +486,15 @@
             <div><div class="u-id" id="lbl-card">Карта</div><b id="req-card" style="font-size:14px;letter-spacing:0.5px;">4413 5976 1437 1514</b></div>
             <button class="copy-mini" id="copy-card" type="button">Копировать</button>
           </div>
-          <div class="hint" id="req-note">Оплата проверяется вручную по чеку в боте.</div>
+          <div class="hint" id="req-note">Оплатите перевод и прикрепите скриншот чека ниже.</div>
+
+          <div style="margin-top:10px;">
+            <label class="label" for="receipt-file">Скриншот чека</label>
+            <input id="receipt-file" type="file" accept="image/*" />
+            <img id="receipt-preview" class="receipt-preview hidden" alt="Receipt preview" />
+            <button class="btn-primary-full" style="margin-top:10px;" id="btn-send-receipt" type="button">Отправить чек на проверку</button>
+          </div>
+
           <button class="copy-mini" style="width:100%;margin-top:10px;padding:10px;" id="btn-cancel-pay" type="button">Отмена</button>
         </div>
       </div>
@@ -569,16 +582,16 @@
         ],
         who: "Кому отправляем (@username)", self: "себе", packs: "Пакеты Telegram Stars",
         custom: "Своё количество Stars (от 50, по 240 UZS)", min: "Минимум — 50 Stars.",
-        bal: "БАЛАНС (ЛОКАЛЬНЫЙ)", topup: "Сумма пополнения (до 350 000 UZS)",
+        bal: "БАЛАНС", topup: "Сумма пополнения (до 350 000 UZS)",
         showReq: "Перейти к оплате", reqTitle: "Данные перевода", sumPay: "Сумма", card: "Карта",
-        copy: "Копировать", reqNote: "Оплата проверяется вручную по чеку в боте.", cancel: "Отмена",
+        copy: "Копировать", reqNote: "Оплатите перевод и прикрепите скриншот чека ниже.", cancel: "Отмена",
         top: "🏆 ТОП ПОКУПАТЕЛЕЙ", pos: "Ваша позиция",
         emptyTop: "Пока нет покупателей", emptyTopSub: "Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.",
         lang: "Язык", ref: "Реферальная ссылка", hist: "История заказов", histEmpty: "Заказов пока нет.",
         checkout: "Оформить",
         copied: (x) => `✓ Скопировано: ${x}`,
         noFunds: (need) => `Не хватает баланса. Нужно ещё ${need} — пополните через «+».`,
-        paidOk: (t, u, s, left, sent) => `✓ Оплачено: ${t} → @${u} (${s}). Остаток: ${left}. ${sent ? "Заявка отправлена админу." : "Заявка скопирована для бота."}`,
+        paidOk: (t, u, s, left) => `✓ Заказ отправлен админу: ${t} → @${u} (${s}). Остаток: ${left}.`,
       },
       uz: {
         navHome: "Asosiy", navStars: "Stars", navTop: "Top", navProf: "Profil",
@@ -594,16 +607,16 @@
         ],
         who: "Kimga yuboramiz (@username)", self: "o'zimga", packs: "Telegram Stars paketlari",
         custom: "Boshqa miqdor (50 dan, 240 UZS)", min: "Minimum — 50 Stars.",
-        bal: "BALANS (LOKAL)", topup: "To'ldirish summasi (350 000 UZS gacha)",
+        bal: "BALANS", topup: "To'ldirish summasi (350 000 UZS gacha)",
         showReq: "To'lovga o'tish", reqTitle: "O'tkazma ma'lumotlari", sumPay: "Summa", card: "Karta",
-        copy: "Nusxalash", reqNote: "To'lov botda chek orqali qo'lda tekshiriladi.", cancel: "Bekor",
+        copy: "Nusxalash", reqNote: "O'tkazma qiling va chek rasmini pastga yuklang.", cancel: "Bekor",
         top: "🏆 TOP XARIDORLAR", pos: "Sizning o'rningiz",
         emptyTop: "Hali xaridorlar yo'q", emptyTopSub: "Haqiqiy buyurtmalar tushgach reyting yangilanadi. Soxta ismlar ko'rsatilmaydi.",
         lang: "Til", ref: "Referal havola", hist: "Buyurtmalar tarixi", histEmpty: "Buyurtmalar yo'q.",
         checkout: "Rasmiylashtirish",
         copied: (x) => `✓ Nusxalandi: ${x}`,
         noFunds: (need) => `Balans yetarli emas. Yana ${need} kerak — «+» orqali to'ldiring.`,
-        paidOk: (t, u, s, left, sent) => `✓ To'landi: ${t} → @${u} (${s}). Qoldiq: ${left}. ${sent ? "Ariza adminga yuborildi." : "Matn buferga nusxalandi."}`,
+        paidOk: (t, u, s, left) => `✓ Buyurtma adminga yuborildi: ${t} → @${u} (${s}). Qoldiq: ${left}.`,
       },
       en: {
         navHome: "Home", navStars: "Stars", navTop: "Top", navProf: "Profile",
@@ -619,16 +632,16 @@
         ],
         who: "Recipient (@username)", self: "self", packs: "Telegram Stars packages",
         custom: "Custom Stars (from 50, 240 UZS)", min: "Minimum — 50 Stars.",
-        bal: "BALANCE (LOCAL)", topup: "Top up amount (up to 350,000 UZS)",
+        bal: "BALANCE", topup: "Top up amount (up to 350,000 UZS)",
         showReq: "Proceed to payment", reqTitle: "Transfer details", sumPay: "Amount", card: "Card",
-        copy: "Copy", reqNote: "Payment is verified manually via receipt in the bot.", cancel: "Cancel",
+        copy: "Copy", reqNote: "Send the transfer and attach a receipt screenshot below.", cancel: "Cancel",
         top: "🏆 TOP BUYERS", pos: "Your rank",
         emptyTop: "No buyers yet", emptyTopSub: "Leaderboard updates when real orders arrive. Fake names are never shown.",
         lang: "Language", ref: "Referral link", hist: "Order history", histEmpty: "No orders yet.",
         checkout: "Checkout",
         copied: (x) => `✓ Copied: ${x}`,
         noFunds: (need) => `Insufficient balance. Need ${need} more — top up via «+».`,
-        paidOk: (t, u, s, left, sent) => `✓ Paid: ${t} → @${u} (${s}). Left: ${left}. ${sent ? "Sent to admin." : "Receipt text copied."}`,
+        paidOk: (t, u, s, left) => `✓ Sent to admin: ${t} → @${u} (${s}). Left: ${left}.`,
       },
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
@@ -693,6 +706,18 @@
       }
     }
     document.getElementById("ref-link").textContent = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+
+    async function syncBalance() {
+      if (!uid || uid === "guest") return;
+      try {
+        const res = await fetch(`${API_BASE}/api/balance?uid=${encodeURIComponent(uid)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.balance === "number") setBalance(data.balance);
+        }
+      } catch (_) {}
+    }
+    syncBalance();
 
     const uStars = document.getElementById("username-stars");
     const uPrem = document.getElementById("username-premium");
@@ -817,7 +842,7 @@
     });
 
     const AMTS = [20000, 50000, 100000, 250000, 350000];
-    let pendingAmt = 50000, timerId = null;
+    let pendingAmt = 50000, timerId = null, receiptDataUrl = "";
     const chipsBox = document.getElementById("amt-chips");
     const topupInp = document.getElementById("topup-val");
     function renderChips() {
@@ -849,6 +874,51 @@
       timerId = setInterval(() => { sec--; if (sec <= 0) clearInterval(timerId); paint(); }, 1000);
     };
 
+    document.getElementById("receipt-file").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      const img = document.getElementById("receipt-preview");
+      if (!f) { receiptDataUrl = ""; img.classList.add("hidden"); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        receiptDataUrl = String(reader.result || "");
+        img.src = receiptDataUrl;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("btn-send-receipt").onclick = async () => {
+      if (!uid || uid === "guest") { showToast("Откройте мини-приложение внутри Telegram", true); return; }
+      if (!receiptDataUrl) { showToast("Выберите скриншот чека", true); return; }
+      const btn = document.getElementById("btn-send-receipt");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/topup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uid,
+            username: uname,
+            amount: pendingAmt,
+            photo_base64: receiptDataUrl,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast("Не удалось отправить чек", true);
+        } else {
+          showToast(`✓ Чек отправлен (${data.topup_id || ""}). Ожидайте зачисления.`);
+          receiptDataUrl = "";
+          document.getElementById("receipt-file").value = "";
+          document.getElementById("receipt-preview").classList.add("hidden");
+        }
+      } catch (_) {
+        showToast("Ошибка сети при отправке чека", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     const copyTxt = async (txt) => {
       try { await navigator.clipboard.writeText(txt); } catch (_) {}
       showToast(I18N[lang].copied(txt));
@@ -872,32 +942,47 @@
     document.getElementById("btn-checkout").onclick = async () => {
       const o = getOrder();
       if (!o || !o.username) { showToast("Введите @username получателя", true); return; }
+      await syncBalance();
       if (balance < o.price) {
         showToast(I18N[lang].noFunds(fmt(o.price - balance)), true);
         return;
       }
-      setBalance(balance - o.price);
-      const list = getHist();
+
       const orderId = "#" + String(Math.floor(1000 + Math.random() * 9000));
-      list.unshift({ ...o, orderId, date: new Date().toLocaleString("ru-RU") });
-      localStorage.setItem("vero_hist_v5", JSON.stringify(list.slice(0, 30)));
-      renderHist();
-
-      const receiptText =
-        `VERO • STARS ${orderId}\nТовар: ${o.title}\nПолучатель: @${o.username}\nОплачено: ${fmt(o.price)}\nПокупатель ID: ${uid}`;
-      try { await navigator.clipboard.writeText(receiptText); } catch (_) {}
-
-      let sent = false;
+      let resData = null;
       try {
         const res = await fetch(`${API_BASE}/api/order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ initData: tg?.initData || "", uid, orderId, title: o.title, username: o.username, price: o.price }),
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            uid,
+            orderId,
+            title: o.title,
+            username: o.username,
+            price: o.price,
+            lang,
+          }),
         });
-        sent = res.ok;
-      } catch (_) { sent = false; }
+        resData = await res.json().catch(() => ({}));
+        if (!res.ok || !resData.ok) {
+          showToast(resData.error === "insufficient_balance" ? I18N[lang].noFunds(fmt(o.price - balance)) : "Ошибка оформления заказа", true);
+          return;
+        }
+      } catch (_) {
+        showToast("Ошибка сети при оформлении заказа", true);
+        return;
+      }
 
-      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance), sent));
+      if (typeof resData.balance === "number") setBalance(resData.balance);
+      else setBalance(balance - o.price);
+
+      const list = getHist();
+      list.unshift({ ...o, orderId, date: new Date().toLocaleString("ru-RU") });
+      localStorage.setItem("vero_hist_v5", JSON.stringify(list.slice(0, 30)));
+      renderHist();
+
+      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance)));
     };
 
     function applyLang() {
@@ -955,6 +1040,7 @@
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
       if (nav === "home") renderAdBanner();
+      if (nav === "wallet") syncBalance();
       if (showOrder) { mode = nav; updateCheckout(); }
     }
     document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
