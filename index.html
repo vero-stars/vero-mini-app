@@ -511,7 +511,6 @@
         <span style="color:var(--gold-2);font-weight:600;">1 <span class="emo emo-star">⭐</span> = 240 UZS</span>
       </div>
 
-      <!-- Рекламный баннер поднят выше -->
       <div class="ad-banner" id="ad-banner">
         <div class="ad-top">
           <div>
@@ -527,11 +526,10 @@
         </div>
       </div>
 
-      <!-- Автоматическая таблица рейтинга покупок Stars -->
       <section class="lb-card" aria-label="Leaderboard">
         <div class="lb-head">
           <span id="lbl-lb-title">🏆 Рейтинг Stars</span>
-          <span class="lb-sub" id="lbl-lb-sub">Авто-сортировка</span>
+          <span class="lb-sub" id="lbl-lb-sub">Общий топ</span>
         </div>
         <table class="lb-table">
           <thead>
@@ -741,7 +739,7 @@
         hubPrem: "3, 6 и 12 месяцев", hubWalT: "Кошелёк", hubWalS: "Пополнение",
         hubTopT: "Топ", hubTopS: "Рейтинг 2-1-3", hubRefT: "Рефералы", hubRefS: "Бонус 5%",
         liveText: "Приём заявок 24/7",
-        lbTitle: "🏆 Рейтинг Stars", lbSub: "Авто-сортировка", lbUser: "Покупатель",
+        lbTitle: "🏆 Рейтинг Stars", lbSub: "Общий топ", lbUser: "Покупатель",
         adBadge: "Навигация", adGo: "Открыть →", adEmptyGo: "Свободно",
         adEmptyToast: "Рекламное место пока свободно — по вопросам размещения пишите в бота.",
         adSlides: [
@@ -767,7 +765,7 @@
         hubPrem: "3, 6 va 12 oy", hubWalT: "Hamyon", hubWalS: "To'ldirish",
         hubTopT: "Top", hubTopS: "Reyting 2-1-3", hubRefT: "Referallar", hubRefS: "Bonus 5%",
         liveText: "24/7 qabul",
-        lbTitle: "🏆 Stars reytingi", lbSub: "Avto-saralash", lbUser: "Xaridor",
+        lbTitle: "🏆 Stars reytingi", lbSub: "Umumiy top", lbUser: "Xaridor",
         adBadge: "Navigatsiya", adGo: "Ochish →", adEmptyGo: "Bo'sh",
         adEmptyToast: "Reklama joyi hozircha bo'sh — joylashtirish uchun botga yozing.",
         adSlides: [
@@ -793,7 +791,7 @@
         hubPrem: "3, 6 & 12 months", hubWalT: "Wallet", hubWalS: "Top up",
         hubTopT: "Top", hubTopS: "Ranking 2-1-3", hubRefT: "Referrals", hubRefS: "5% Bonus",
         liveText: "24/7 orders",
-        lbTitle: "🏆 Stars Leaderboard", lbSub: "Auto-sorted", lbUser: "Buyer",
+        lbTitle: "🏆 Stars Leaderboard", lbSub: "Global top", lbUser: "Buyer",
         adBadge: "Navigation", adGo: "Open →", adEmptyGo: "Available",
         adEmptyToast: "Ad slot is currently available — contact the bot for placement.",
         adSlides: [
@@ -896,8 +894,9 @@
     }
     document.getElementById("ref-link").textContent = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
 
-    /* Automatic Stars Leaderboard */
-    function loadLeaderboard() {
+    /* Shared + Local Fallback Stars Leaderboard */
+    let leaderboardCache = [];
+    function loadLeaderboardCache() {
       try {
         const raw = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
         return Array.isArray(raw) ? raw : [];
@@ -905,7 +904,7 @@
         return [];
       }
     }
-    function saveLeaderboard(list) {
+    function saveLeaderboardCache(list) {
       localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
     }
     function escapeHtml(s) {
@@ -915,22 +914,8 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-    function recordStarsPurchase(buyerUid, buyerName, starsCount) {
-      const add = Number(starsCount || 0);
-      if (!buyerUid || buyerUid === "guest" || add <= 0) return;
-      const list = loadLeaderboard();
-      const row = list.find((item) => String(item.uid) === String(buyerUid));
-      if (row) {
-        row.stars = Number(row.stars || 0) + add;
-        if (buyerName) row.name = buyerName;
-      } else {
-        list.push({ uid: String(buyerUid), name: buyerName || `ID ${buyerUid}`, stars: add });
-      }
-      saveLeaderboard(list);
-      renderLeaderboard();
-    }
-    function renderLeaderboard() {
-      const sorted = [...loadLeaderboard()]
+    function renderLeaderboard(list = leaderboardCache) {
+      const sorted = [...(Array.isArray(list) ? list : [])]
         .filter((x) => Number(x.stars || 0) > 0)
         .sort((a, b) => Number(b.stars) - Number(a.stars));
 
@@ -961,6 +946,20 @@
         document.getElementById(r).textContent = entry ? (entry.name || "U").replace(/^@/, "").slice(0, 1).toUpperCase() : "?";
         document.getElementById(v).textContent = entry ? `${Number(entry.stars)} ⭐` : fallback;
       });
+    }
+    async function syncLeaderboard() {
+      leaderboardCache = loadLeaderboardCache();
+      renderLeaderboard(leaderboardCache);
+      try {
+        const res = await fetch(`${API_BASE}/api/leaderboard?limit=20`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.ok && Array.isArray(data.leaderboard)) {
+          leaderboardCache = data.leaderboard;
+          saveLeaderboardCache(leaderboardCache);
+          renderLeaderboard(leaderboardCache);
+        }
+      } catch (_) {}
     }
 
     const BAL_KEY = `vero_bal_${uid}`;
@@ -993,6 +992,7 @@
       } catch (_) {}
     }
     syncBalance();
+    syncLeaderboard();
 
     const uStars = document.getElementById("username-stars");
     const uPrem = document.getElementById("username-premium");
@@ -1258,6 +1258,7 @@
           body: JSON.stringify({
             initData: tg?.initData || "",
             uid,
+            buyerName: displayName,
             orderId,
             title: o.title,
             username: o.username,
@@ -1278,8 +1279,12 @@
       if (typeof resData.balance === "number") setBalance(resData.balance);
       else setBalance(balance - o.price);
 
-      if (o.type === "stars" && o.amount > 0) {
-        recordStarsPurchase(uid, displayName, o.amount);
+      if (Array.isArray(resData.leaderboard)) {
+        leaderboardCache = resData.leaderboard;
+        saveLeaderboardCache(leaderboardCache);
+        renderLeaderboard(leaderboardCache);
+      } else {
+        await syncLeaderboard();
       }
 
       const list = getHist();
@@ -1348,8 +1353,8 @@
       ["home", "stars", "premium", "top", "wallet", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
-      if (nav === "home") renderAdBanner();
-      if (nav === "top") renderLeaderboard();
+      if (nav === "home") { renderAdBanner(); syncLeaderboard(); }
+      if (nav === "top") syncLeaderboard();
       if (nav === "wallet") syncBalance();
       if (showOrder) { mode = nav; updateCheckout(); }
     }
