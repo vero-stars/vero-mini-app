@@ -51,14 +51,14 @@
         radial-gradient(circle at 86% 68%, rgba(255, 225, 156, 0.04), transparent 32%);
     }
 
-    #dust-canvas {
+    #stars-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
     .app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
@@ -77,19 +77,19 @@
     }
     @keyframes starTwinkle {
       0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(240, 192, 89, 0)); }
-      50% { transform: scale(1.24) rotate(-12deg); filter: drop-shadow(0 0 12px rgba(240, 192, 89, 0.75)); }
+      50% { transform: scale(1.24) rotate(-12deg); filter: drop-shadow(0 0 12px rgba(240, 192, 89, 0.78)); }
     }
     @keyframes gemShimmer {
       0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(125, 211, 252, 0)); }
-      50% { transform: translateY(-4px) scale(1.18) rotate(7deg); filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.7)); }
+      50% { transform: translateY(-4px) scale(1.18) rotate(7deg); filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.72)); }
     }
     @keyframes trophyLift {
       0%, 100% { transform: translateY(0) rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(255, 225, 156, 0)); }
-      50% { transform: translateY(-5px) rotate(9deg) scale(1.14); filter: drop-shadow(0 0 11px rgba(255, 225, 156, 0.6)); }
+      50% { transform: translateY(-5px) rotate(9deg) scale(1.14); filter: drop-shadow(0 0 11px rgba(255, 225, 156, 0.62)); }
     }
     @keyframes hornPulse {
       0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(240, 192, 89, 0)); }
-      50% { transform: scale(1.18) rotate(-11deg); filter: drop-shadow(0 0 10px rgba(240, 192, 89, 0.6)); }
+      50% { transform: scale(1.18) rotate(-11deg); filter: drop-shadow(0 0 10px rgba(240, 192, 89, 0.62)); }
     }
 
     .anim { animation: fadeUp 0.2s ease-out both; }
@@ -437,7 +437,7 @@
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
-  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
   <div class="receipt-toast hidden" id="toast"></div>
 
   <div class="app">
@@ -755,10 +755,10 @@
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
-    // Mini TG star dust
-    const dustCanvas = document.getElementById("dust-canvas");
-    const dctx = dustCanvas.getContext("2d");
-    let dw, dh, specks = [];
+    // Mini TG Stars background (no snow)
+    const starsCanvas = document.getElementById("stars-canvas");
+    const sctx = starsCanvas.getContext("2d");
+    let sw, sh, stars = [];
     function drawStar(ctx, cx, cy, outerR, innerR, points, rot) {
       ctx.beginPath();
       for (let i = 0; i < points * 2; i++) {
@@ -772,39 +772,39 @@
       ctx.closePath();
       ctx.fill();
     }
-    function resizeDust() {
-      dw = dustCanvas.width = window.innerWidth;
-      dh = dustCanvas.height = window.innerHeight;
-      specks = Array.from({ length: 22 }, (_, i) => ({
-        x: Math.random() * dw,
-        y: Math.random() * dh,
-        r: Math.random() * 2.4 + 1.8,
+    function resizeStars() {
+      sw = starsCanvas.width = window.innerWidth;
+      sh = starsCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 24 }, (_, i) => ({
+        x: Math.random() * sw,
+        y: Math.random() * sh,
+        r: Math.random() * 2.8 + 2.2,
         points: i % 3 === 0 ? 4 : 5,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.014,
-        vy: -(Math.random() * 0.22 + 0.07),
+        vRot: (Math.random() - 0.5) * 0.015,
+        vy: -(Math.random() * 0.24 + 0.08),
         vx: Math.random() * 0.16 - 0.08,
         phase: Math.random() * Math.PI * 2,
       }));
     }
-    function tickDust() {
-      dctx.clearRect(0, 0, dw, dh);
-      specks.forEach((s) => {
-        s.phase += 0.022;
+    function tickStars() {
+      sctx.clearRect(0, 0, sw, sh);
+      stars.forEach((s) => {
+        s.phase += 0.025;
         s.rot += s.vRot;
-        const alpha = 0.16 + (Math.sin(s.phase) + 1) * 0.2;
-        dctx.fillStyle = `rgba(255, 225, 156, ${alpha.toFixed(3)})`;
-        drawStar(dctx, s.x, s.y, s.r, s.r * 0.42, s.points, s.rot);
+        const alpha = 0.16 + (Math.sin(s.phase) + 1) * 0.24;
+        sctx.fillStyle = `rgba(255, 225, 156, ${alpha.toFixed(3)})`;
+        drawStar(sctx, s.x, s.y, s.r, s.r * 0.42, s.points, s.rot);
         s.y += s.vy;
         s.x += s.vx;
-        if (s.y < -10) { s.y = dh + 10; s.x = Math.random() * dw; }
-        if (s.x < -10) s.x = dw + 10;
-        if (s.x > dw + 10) s.x = -10;
+        if (s.y < -12) { s.y = sh + 12; s.x = Math.random() * sw; }
+        if (s.x < -12) s.x = sw + 12;
+        if (s.x > sw + 12) s.x = -12;
       });
-      requestAnimationFrame(tickDust);
+      requestAnimationFrame(tickStars);
     }
-    resizeDust(); tickDust();
-    window.addEventListener("resize", resizeDust);
+    resizeStars(); tickStars();
+    window.addEventListener("resize", resizeStars);
 
     const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
 
@@ -816,15 +816,6 @@
       clearTimeout(showToast._tm);
       showToast._tm = setTimeout(() => t.classList.add("hidden"), 4500);
     }
-
-    let balance = Number(localStorage.getItem("vero_bal") || "0");
-    function setBalance(v) {
-      balance = Math.max(0, Number(v || 0));
-      localStorage.setItem("vero_bal", String(balance));
-      document.getElementById("hdr-bal").textContent = fmt(balance);
-      document.getElementById("wallet-bal").textContent = fmt(balance);
-    }
-    setBalance(balance);
 
     let uid = "guest", uname = localStorage.getItem("vero_u") || "";
     if (tg) {
@@ -843,13 +834,32 @@
     }
     document.getElementById("ref-link").textContent = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
 
+    const BAL_KEY = `vero_bal_${uid}`;
+    let balance = Number(localStorage.getItem(BAL_KEY) || localStorage.getItem("vero_bal") || "0");
+    let balanceSynced = false;
+
+    function setBalance(v) {
+      balance = Math.max(0, Number(v || 0));
+      localStorage.setItem(BAL_KEY, String(balance));
+      localStorage.setItem("vero_bal", String(balance));
+      document.getElementById("hdr-bal").textContent = fmt(balance);
+      document.getElementById("wallet-bal").textContent = fmt(balance);
+    }
+    setBalance(balance);
+
     async function syncBalance() {
       if (!uid || uid === "guest") return;
       try {
-        const res = await fetch(`${API_BASE}/api/balance?uid=${encodeURIComponent(uid)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.balance === "number") setBalance(data.balance);
+        const initData = tg?.initData || "";
+        const res = await fetch(`${API_BASE}/api/balance?uid=${encodeURIComponent(uid)}`, {
+          headers: initData ? { "X-Telegram-Init-Data": initData } : {},
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.balance === "number") {
+          if (data.balance === 0 && balance > 0 && !balanceSynced) return;
+          balanceSynced = true;
+          setBalance(data.balance);
         }
       } catch (_) {}
     }
