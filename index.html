@@ -36,19 +36,29 @@
       overflow-x: hidden;
       font-variant-numeric: tabular-nums;
       background:
-        radial-gradient(760px 360px at 50% -8%, rgba(240, 192, 89, 0.14), transparent 68%),
+        radial-gradient(760px 360px at 50% -8%, rgba(240, 192, 89, 0.15), transparent 68%),
         radial-gradient(420px 260px at 90% 18%, rgba(120, 148, 255, 0.06), transparent 72%),
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 48%, var(--bg-0) 100%);
     }
 
-    #snow-canvas {
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 82%, rgba(240, 192, 89, 0.06), transparent 36%),
+        radial-gradient(circle at 86% 68%, rgba(255, 225, 156, 0.04), transparent 32%);
+    }
+
+    #dust-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.42;
+      opacity: 0.72;
     }
 
     .app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
@@ -62,24 +72,24 @@
       50% { opacity: 0.55; box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
     }
     @keyframes emojiFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-2.5px) scale(1.06); }
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-4.5px) scale(1.13) rotate(-3deg); }
     }
     @keyframes starTwinkle {
       0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(240, 192, 89, 0)); }
-      50% { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 0 7px rgba(240, 192, 89, 0.45)); }
+      50% { transform: scale(1.24) rotate(-12deg); filter: drop-shadow(0 0 12px rgba(240, 192, 89, 0.75)); }
     }
     @keyframes gemShimmer {
-      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(125, 211, 252, 0)); }
-      50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.42)); }
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(125, 211, 252, 0)); }
+      50% { transform: translateY(-4px) scale(1.18) rotate(7deg); filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.7)); }
     }
     @keyframes trophyLift {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-3px) rotate(4deg); }
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(255, 225, 156, 0)); }
+      50% { transform: translateY(-5px) rotate(9deg) scale(1.14); filter: drop-shadow(0 0 11px rgba(255, 225, 156, 0.6)); }
     }
     @keyframes hornPulse {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.08) rotate(-5deg); }
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(240, 192, 89, 0)); }
+      50% { transform: scale(1.18) rotate(-11deg); filter: drop-shadow(0 0 10px rgba(240, 192, 89, 0.6)); }
     }
 
     .anim { animation: fadeUp 0.2s ease-out both; }
@@ -88,12 +98,12 @@
     .emo {
       display: inline-block;
       will-change: transform, filter;
-      animation: emojiFloat 3.2s ease-in-out infinite;
+      animation: emojiFloat 2.6s ease-in-out infinite;
     }
-    .emo-star { animation: starTwinkle 2.8s ease-in-out infinite; }
-    .emo-gem { animation: gemShimmer 3.1s ease-in-out infinite; }
-    .emo-trophy { animation: trophyLift 3.4s ease-in-out infinite; }
-    .emo-horn { animation: hornPulse 2.9s ease-in-out infinite; }
+    .emo-star { animation: starTwinkle 2.1s ease-in-out infinite; }
+    .emo-gem { animation: gemShimmer 2.4s ease-in-out infinite; }
+    .emo-trophy { animation: trophyLift 2.7s ease-in-out infinite; }
+    .emo-horn { animation: hornPulse 2.2s ease-in-out infinite; }
 
     /* Topbar */
     .topbar {
@@ -186,7 +196,7 @@
       width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(145deg, rgba(240,192,89,0.14), rgba(255,255,255,0.04));
       border: 1px solid rgba(240, 192, 89, 0.22);
-      display: grid; place-items: center; font-size: 18px; margin-bottom: 12px;
+      display: grid; place-items: center; font-size: 19px; margin-bottom: 12px;
     }
     .hub-title { font-size: 15px; font-weight: 600; }
     .hub-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -422,11 +432,12 @@
     }
     .nav-btn span:first-child { font-size: 18px; line-height: 1; }
     .nav-btn.active { background: var(--gold-dim); color: var(--gold-2); }
-    .nav-btn.active span:first-child { animation: emojiFloat 2.4s ease-in-out infinite; }
+    .nav-btn.active span:first-child { animation: emojiFloat 1.9s ease-in-out infinite; }
   </style>
 </head>
 <body>
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
   <div class="receipt-toast hidden" id="toast"></div>
 
   <div class="app">
@@ -744,36 +755,41 @@
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
 
-    // Snow
-    const canvas = document.getElementById("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    let w, h, flakes = [];
-    function resizeSnow() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 24 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 1.5 + 0.6,
-        s: Math.random() * 0.45 + 0.18,
-        d: Math.random() * 0.28 - 0.14,
+    // Star dust
+    const dustCanvas = document.getElementById("dust-canvas");
+    const dctx = dustCanvas.getContext("2d");
+    let dw, dh, specks = [];
+    function resizeDust() {
+      dw = dustCanvas.width = window.innerWidth;
+      dh = dustCanvas.height = window.innerHeight;
+      specks = Array.from({ length: 22 }, () => ({
+        x: Math.random() * dw,
+        y: Math.random() * dh,
+        r: Math.random() * 1.3 + 0.45,
+        vy: -(Math.random() * 0.22 + 0.07),
+        vx: Math.random() * 0.16 - 0.08,
+        phase: Math.random() * Math.PI * 2,
       }));
     }
-    function tickSnow() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      flakes.forEach((f) => {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        f.y += f.s;
-        f.x += f.d;
-        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+    function tickDust() {
+      dctx.clearRect(0, 0, dw, dh);
+      specks.forEach((s) => {
+        s.phase += 0.018;
+        const alpha = 0.14 + (Math.sin(s.phase) + 1) * 0.16;
+        dctx.fillStyle = `rgba(240, 192, 89, ${alpha.toFixed(3)})`;
+        dctx.beginPath();
+        dctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        dctx.fill();
+        s.y += s.vy;
+        s.x += s.vx;
+        if (s.y < -6) { s.y = dh + 6; s.x = Math.random() * dw; }
+        if (s.x < -6) s.x = dw + 6;
+        if (s.x > dw + 6) s.x = -6;
       });
-      requestAnimationFrame(tickSnow);
+      requestAnimationFrame(tickDust);
     }
-    resizeSnow(); tickSnow();
-    window.addEventListener("resize", resizeSnow);
+    resizeDust(); tickDust();
+    window.addEventListener("resize", resizeDust);
 
     const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
 
