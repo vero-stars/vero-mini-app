@@ -41,14 +41,14 @@
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 48%, var(--bg-0) 100%);
     }
 
-    .ambient-glow {
+    #snow-canvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
-      background:
-        radial-gradient(circle at 18% 82%, rgba(240, 192, 89, 0.05), transparent 36%),
-        radial-gradient(circle at 86% 68%, rgba(255, 225, 156, 0.035), transparent 32%);
+      opacity: 0.42;
     }
 
     .app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
@@ -61,8 +61,39 @@
       0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
       50% { opacity: 0.55; box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
     }
+    @keyframes emojiFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.06); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(240, 192, 89, 0)); }
+      50% { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 0 7px rgba(240, 192, 89, 0.45)); }
+    }
+    @keyframes gemShimmer {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(125, 211, 252, 0)); }
+      50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.42)); }
+    }
+    @keyframes trophyLift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(4deg); }
+    }
+    @keyframes hornPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(-5deg); }
+    }
+
     .anim { animation: fadeUp 0.2s ease-out both; }
     .hidden { display: none !important; }
+
+    .emo {
+      display: inline-block;
+      will-change: transform, filter;
+      animation: emojiFloat 3.2s ease-in-out infinite;
+    }
+    .emo-star { animation: starTwinkle 2.8s ease-in-out infinite; }
+    .emo-gem { animation: gemShimmer 3.1s ease-in-out infinite; }
+    .emo-trophy { animation: trophyLift 3.4s ease-in-out infinite; }
+    .emo-horn { animation: hornPulse 2.9s ease-in-out infinite; }
 
     /* Topbar */
     .topbar {
@@ -155,7 +186,7 @@
       width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(145deg, rgba(240,192,89,0.14), rgba(255,255,255,0.04));
       border: 1px solid rgba(240, 192, 89, 0.22);
-      display: grid; place-items: center; font-size: 17px; margin-bottom: 12px;
+      display: grid; place-items: center; font-size: 18px; margin-bottom: 12px;
     }
     .hub-title { font-size: 15px; font-weight: 600; }
     .hub-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -181,7 +212,7 @@
     .ad-megaphone {
       width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
       background: var(--gold-dim); border: 1px solid var(--gold-border);
-      display: grid; place-items: center; font-size: 19px;
+      display: grid; place-items: center; font-size: 20px;
     }
     .ad-bottom {
       display: flex; align-items: center; justify-content: space-between;
@@ -244,7 +275,7 @@
       background: linear-gradient(145deg, rgba(240,192,89,0.18), rgba(240,192,89,0.05));
       box-shadow: 0 0 0 1px rgba(240,192,89,0.14);
     }
-    .card-title { font-size: 15px; font-weight: 600; }
+    .card-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
     .card-price { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
     .card.active .card-price { color: var(--gold-2); font-weight: 600; }
 
@@ -389,12 +420,13 @@
       font-size: 10px; font-weight: 600; gap: 3px; cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
-    .nav-btn span:first-child { font-size: 17px; line-height: 1; }
+    .nav-btn span:first-child { font-size: 18px; line-height: 1; }
     .nav-btn.active { background: var(--gold-dim); color: var(--gold-2); }
+    .nav-btn.active span:first-child { animation: emojiFloat 2.4s ease-in-out infinite; }
   </style>
 </head>
 <body>
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <div class="receipt-toast hidden" id="toast"></div>
 
   <div class="app">
@@ -415,36 +447,36 @@
     <!-- ГЛАВНАЯ -->
     <section id="view-home" class="anim">
       <div class="home-actions">
-        <button class="btn-hub-gold" id="hub-buy-stars" type="button">✦ <span id="lbl-buy-stars">Купить Stars</span></button>
+        <button class="btn-hub-gold" id="hub-buy-stars" type="button"><span class="emo emo-star">★</span> <span id="lbl-buy-stars">Купить Stars</span></button>
       </div>
 
       <div class="hero-tile" id="hub-hero-stars">
         <div>
           <div class="hero-kicker">VERO • CLUB</div>
           <div class="hero-tile-title">Telegram Stars</div>
-          <div class="hero-tile-sub" id="lbl-hero-sub">Любое количество, в сумах • от 50 ⭐</div>
+          <div class="hero-tile-sub" id="lbl-hero-sub">Любое количество, в сумах • от 50 <span class="emo emo-star">⭐</span></div>
         </div>
         <div class="hero-arrow">→</div>
       </div>
 
       <div class="hub-grid">
         <div class="hub-tile" id="hub-prem">
-          <div class="hub-icon">💎</div>
+          <div class="hub-icon"><span class="emo emo-gem">💎</span></div>
           <div class="hub-title">Premium</div>
           <div class="hub-sub" id="lbl-hub-prem">3, 6 и 12 месяцев</div>
         </div>
         <div class="hub-tile" id="hub-wallet">
-          <div class="hub-icon">💳</div>
+          <div class="hub-icon"><span class="emo">💳</span></div>
           <div class="hub-title" id="lbl-hub-wal-t">Кошелёк</div>
           <div class="hub-sub" id="lbl-hub-wal-s">Пополнение</div>
         </div>
         <div class="hub-tile" id="hub-top">
-          <div class="hub-icon">🏆</div>
+          <div class="hub-icon"><span class="emo emo-trophy">🏆</span></div>
           <div class="hub-title" id="lbl-hub-top-t">Топ</div>
           <div class="hub-sub" id="lbl-hub-top-s">Рейтинг 2-1-3</div>
         </div>
         <div class="hub-tile" id="hub-ref">
-          <div class="hub-icon">👥</div>
+          <div class="hub-icon"><span class="emo">👥</span></div>
           <div class="hub-title" id="lbl-hub-ref-t">Рефералы</div>
           <div class="hub-sub" id="lbl-hub-ref-s">Бонус 5%</div>
         </div>
@@ -452,7 +484,7 @@
 
       <div class="live">
         <div><span class="dot-live"></span><b>LIVE</b> • <span id="lbl-live-text">Приём заявок 24/7</span></div>
-        <span style="color:var(--gold-2);font-weight:600;">1 ⭐ = 240 UZS</span>
+        <span style="color:var(--gold-2);font-weight:600;">1 <span class="emo emo-star">⭐</span> = 240 UZS</span>
       </div>
 
       <div class="ad-banner" id="ad-banner">
@@ -462,7 +494,7 @@
             <div class="ad-title" id="lbl-ad-title">Робуксы • UC PUBG</div>
             <div class="ad-sub" id="lbl-ad-sub">Актуальные разделы в основном канале</div>
           </div>
-          <div class="ad-megaphone">📢</div>
+          <div class="ad-megaphone"><span class="emo emo-horn">📢</span></div>
         </div>
         <div class="ad-bottom">
           <div class="ad-dots" id="ad-dots"></div>
@@ -505,10 +537,10 @@
     <!-- ТОП -->
     <section id="view-top" class="hidden anim">
       <div class="podium-wrap">
-        <div class="label" style="text-align:center;margin-bottom:16px;" id="lbl-top">🏆 ТОП ПОКУПАТЕЛЕЙ</div>
+        <div class="label" style="text-align:center;margin-bottom:16px;" id="lbl-top"><span class="emo emo-trophy">🏆</span> ТОП ПОКУПАТЕЛЕЙ</div>
         <div class="podium">
           <div class="pod-col second"><div class="pod-ring">?</div><div class="pod-block">2</div></div>
-          <div class="pod-col first"><div style="font-size:18px;margin-bottom:4px;">👑</div><div class="pod-ring">?</div><div class="pod-block">1</div></div>
+          <div class="pod-col first"><div style="font-size:18px;margin-bottom:4px;"><span class="emo emo-star">👑</span></div><div class="pod-ring">?</div><div class="pod-block">1</div></div>
           <div class="pod-col third"><div class="pod-ring">?</div><div class="pod-block">3</div></div>
         </div>
       </div>
@@ -517,7 +549,7 @@
         <b style="color:var(--gold);">—</b>
       </div>
       <div class="empty-box">
-        <div style="font-size:30px;margin-bottom:6px;">✦</div>
+        <div style="font-size:30px;margin-bottom:6px;"><span class="emo emo-star">✦</span></div>
         <div style="font-size:14px;font-weight:600;" id="lbl-empty-top">Пока нет покупателей</div>
         <div class="hint" id="txt-empty-top">Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.</div>
       </div>
@@ -609,9 +641,9 @@
 
   <nav class="nav">
     <button class="nav-btn active" data-nav="home" type="button"><span>⌂</span><span id="nav-home">Главная</span></button>
-    <button class="nav-btn" data-nav="stars" type="button"><span>⭐</span><span id="nav-stars">Stars</span></button>
-    <button class="nav-btn" data-nav="premium" type="button"><span>💎</span><span>Premium</span></button>
-    <button class="nav-btn" data-nav="top" type="button"><span>🏆</span><span id="nav-top">Топ</span></button>
+    <button class="nav-btn" data-nav="stars" type="button"><span class="emo emo-star">⭐</span><span id="nav-stars">Stars</span></button>
+    <button class="nav-btn" data-nav="premium" type="button"><span class="emo emo-gem">💎</span><span>Premium</span></button>
+    <button class="nav-btn" data-nav="top" type="button"><span class="emo emo-trophy">🏆</span><span id="nav-top">Топ</span></button>
     <button class="nav-btn" data-nav="profile" type="button"><span>👤</span><span id="nav-prof">Профиль</span></button>
   </nav>
 
@@ -636,7 +668,7 @@
     const I18N = {
       ru: {
         navHome: "Главная", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
-        buyStars: "Купить Stars", heroSub: "Любое количество, в сумах • от 50 ⭐",
+        buyStars: "Купить Stars", heroSub: 'Любое количество, в сумах • от 50 <span class="emo emo-star">⭐</span>',
         hubPrem: "3, 6 и 12 месяцев", hubWalT: "Кошелёк", hubWalS: "Пополнение",
         hubTopT: "Топ", hubTopS: "Рейтинг 2-1-3", hubRefT: "Рефералы", hubRefS: "Бонус 5%",
         liveText: "Приём заявок 24/7",
@@ -651,7 +683,7 @@
         bal: "БАЛАНС", topup: "Сумма пополнения (до 350 000 UZS)",
         showReq: "Перейти к оплате", reqTitle: "Данные перевода", sumPay: "Сумма", card: "Карта",
         copy: "Копировать", reqNote: "Оплатите перевод и прикрепите скриншот чека ниже.", cancel: "Отмена",
-        top: "🏆 ТОП ПОКУПАТЕЛЕЙ", pos: "Ваша позиция",
+        top: '<span class="emo emo-trophy">🏆</span> ТОП ПОКУПАТЕЛЕЙ', pos: "Ваша позиция",
         emptyTop: "Пока нет покупателей", emptyTopSub: "Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.",
         lang: "Язык", ref: "Реферальная ссылка", hist: "История заказов", histEmpty: "Заказов пока нет.",
         checkout: "Оформить",
@@ -661,7 +693,7 @@
       },
       uz: {
         navHome: "Asosiy", navStars: "Stars", navTop: "Top", navProf: "Profil",
-        buyStars: "Stars olish", heroSub: "Istalgan miqdor, so'mda • 50 ⭐ dan",
+        buyStars: "Stars olish", heroSub: 'Istalgan miqdor, so\'mda • 50 <span class="emo emo-star">⭐</span> dan',
         hubPrem: "3, 6 va 12 oy", hubWalT: "Hamyon", hubWalS: "To'ldirish",
         hubTopT: "Top", hubTopS: "Reyting 2-1-3", hubRefT: "Referallar", hubRefS: "Bonus 5%",
         liveText: "24/7 qabul",
@@ -676,7 +708,7 @@
         bal: "BALANS", topup: "To'ldirish summasi (350 000 UZS gacha)",
         showReq: "To'lovga o'tish", reqTitle: "O'tkazma ma'lumotlari", sumPay: "Summa", card: "Karta",
         copy: "Nusxalash", reqNote: "O'tkazma qiling va chek rasmini pastga yuklang.", cancel: "Bekor",
-        top: "🏆 TOP XARIDORLAR", pos: "Sizning o'rningiz",
+        top: '<span class="emo emo-trophy">🏆</span> TOP XARIDORLAR', pos: "Sizning o'rningiz",
         emptyTop: "Hali xaridorlar yo'q", emptyTopSub: "Haqiqiy buyurtmalar tushgach reyting yangilanadi. Soxta ismlar ko'rsatilmaydi.",
         lang: "Til", ref: "Referal havola", hist: "Buyurtmalar tarixi", histEmpty: "Buyurtmalar yo'q.",
         checkout: "Rasmiylashtirish",
@@ -686,7 +718,7 @@
       },
       en: {
         navHome: "Home", navStars: "Stars", navTop: "Top", navProf: "Profile",
-        buyStars: "Buy Stars", heroSub: "Any amount, in UZS • from 50 ⭐",
+        buyStars: "Buy Stars", heroSub: 'Any amount, in UZS • from 50 <span class="emo emo-star">⭐</span>',
         hubPrem: "3, 6 & 12 months", hubWalT: "Wallet", hubWalS: "Top up",
         hubTopT: "Top", hubTopS: "Ranking 2-1-3", hubRefT: "Referrals", hubRefS: "5% Bonus",
         liveText: "24/7 orders",
@@ -701,7 +733,7 @@
         bal: "BALANCE", topup: "Top up amount (up to 350,000 UZS)",
         showReq: "Proceed to payment", reqTitle: "Transfer details", sumPay: "Amount", card: "Card",
         copy: "Copy", reqNote: "Send the transfer and attach a receipt screenshot below.", cancel: "Cancel",
-        top: "🏆 TOP BUYERS", pos: "Your rank",
+        top: '<span class="emo emo-trophy">🏆</span> TOP BUYERS', pos: "Your rank",
         emptyTop: "No buyers yet", emptyTopSub: "Leaderboard updates when real orders arrive. Fake names are never shown.",
         lang: "Language", ref: "Referral link", hist: "Order history", histEmpty: "No orders yet.",
         checkout: "Checkout",
@@ -711,6 +743,37 @@
       },
     };
     let lang = localStorage.getItem("vero_lang") || "ru";
+
+    // Snow
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+    function resizeSnow() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 24 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.5 + 0.6,
+        s: Math.random() * 0.45 + 0.18,
+        d: Math.random() * 0.28 - 0.14,
+      }));
+    }
+    function tickSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      flakes.forEach((f) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+      });
+      requestAnimationFrame(tickSnow);
+    }
+    resizeSnow(); tickSnow();
+    window.addEventListener("resize", resizeSnow);
 
     const fmt = (n) => Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
 
@@ -824,18 +887,18 @@
 
     function renderPackages() {
       const sg = document.getElementById("stars-grid"); sg.innerHTML = "";
-      STARS_PACKAGES.forEach((p) => {
+      STARS_PACKAGES.forEach((p, idx) => {
         const d = document.createElement("div");
         d.className = "card" + (customStar === null && selStar.amount === p.amount ? " active" : "");
-        d.innerHTML = `<div class="card-title">⭐ ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
+        d.innerHTML = `<div class="card-title"><span class="emo emo-star" style="animation-delay:${(idx % 5) * 0.25}s">⭐</span> ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
         d.onclick = () => { customStar = null; document.getElementById("custom-stars").value = ""; selStar = p; renderPackages(); updateCheckout(); };
         sg.appendChild(d);
       });
       const pg = document.getElementById("premium-grid"); pg.innerHTML = "";
-      PREMIUM_PACKAGES.forEach((p) => {
+      PREMIUM_PACKAGES.forEach((p, idx) => {
         const d = document.createElement("div");
         d.className = "card" + (selPrem.months === p.months ? " active" : "");
-        d.innerHTML = `<div class="card-title">💎 ${p.label}</div><div class="card-price">${fmt(p.price)}</div>`;
+        d.innerHTML = `<div class="card-title"><span class="emo emo-gem" style="animation-delay:${idx * 0.35}s">💎</span> ${p.label}</div><div class="card-price">${fmt(p.price)}</div>`;
         d.onclick = () => { selPrem = p; renderPackages(); updateCheckout(); };
         pg.appendChild(d);
       });
@@ -1062,7 +1125,7 @@
       document.getElementById("nav-top").textContent = t.navTop;
       document.getElementById("nav-prof").textContent = t.navProf;
       document.getElementById("lbl-buy-stars").textContent = t.buyStars;
-      document.getElementById("lbl-hero-sub").textContent = t.heroSub;
+      document.getElementById("lbl-hero-sub").innerHTML = t.heroSub;
       document.getElementById("lbl-hub-prem").textContent = t.hubPrem;
       document.getElementById("lbl-hub-wal-t").textContent = t.hubWalT;
       document.getElementById("lbl-hub-wal-s").textContent = t.hubWalS;
@@ -1086,7 +1149,7 @@
       document.querySelectorAll(".copy-mini").forEach((b) => { if (b.id.startsWith("copy-")) b.textContent = t.copy; });
       document.getElementById("req-note").textContent = t.reqNote;
       document.getElementById("btn-cancel-pay").textContent = t.cancel;
-      document.getElementById("lbl-top").textContent = t.top;
+      document.getElementById("lbl-top").innerHTML = t.top;
       document.getElementById("lbl-pos").textContent = t.pos;
       document.getElementById("lbl-empty-top").textContent = t.emptyTop;
       document.getElementById("txt-empty-top").textContent = t.emptyTopSub;
