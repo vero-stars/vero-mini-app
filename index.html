@@ -600,10 +600,7 @@
       </div>
       <div class="pos-bar">
         <span style="color:var(--muted);font-weight:500;" id="lbl-pos">Ваша позиция</span>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <b style="color:var(--gold);" id="my-rank">—</b>
-          <button class="copy-mini" id="btn-reset-top" type="button">🔄 Рестарт топ</button>
-        </div>
+        <b style="color:var(--gold);" id="my-rank">—</b>
       </div>
       <div class="lb-card" id="top-lb-card">
         <table class="lb-table">
@@ -954,7 +951,7 @@
       leaderboardCache = loadLeaderboardCache();
       renderLeaderboard(leaderboardCache);
       try {
-        const res = await fetch(`${API_BASE}/api/leaderboard?limit=20`);
+        const res = await fetch(`${API_BASE}/api/leaderboard?limit=20&t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (data?.ok && Array.isArray(data.leaderboard)) {
@@ -964,12 +961,6 @@
         }
       } catch (_) {}
     }
-
-    document.getElementById("btn-reset-top").onclick = async () => {
-      haptic("medium");
-      await syncLeaderboard();
-      showToast("🔄 Топ обновлён");
-    };
 
     const BAL_KEY = `vero_bal_${uid}`;
     let balance = Number(localStorage.getItem(BAL_KEY) || localStorage.getItem("vero_bal") || "0");
