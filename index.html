@@ -271,6 +271,7 @@
     }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .hint.err { color: var(--danger); }
+    .hint.ok { color: var(--ok); }
 
     /* Live bar */
     .live {
@@ -350,7 +351,7 @@
     }
     .wallet-val { font-size: 30px; font-weight: 700; margin-top: 4px; color: var(--gold-2); }
     .wallet-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
       background: rgba(0, 0, 0, 0.38); border: 1px solid var(--border);
       border-radius: 13px; padding: 3px; margin-bottom: 10px;
     }
@@ -629,7 +630,6 @@
       </div>
       <div class="wallet-tabs">
         <button class="w-tab active" data-wtab="topup" type="button">↑ Пополнить</button>
-        <button class="w-tab" data-wtab="orders" type="button">📦 Заказы</button>
         <button class="w-tab" data-wtab="history" type="button">🕘 История</button>
       </div>
       <div class="panel" id="w-topup-box">
@@ -650,7 +650,7 @@
             <div><div class="u-id" id="lbl-card">Карта</div><b id="req-card" style="font-size:14px;letter-spacing:0.5px;">4413 5976 1437 1514</b></div>
             <button class="copy-mini" id="copy-card" type="button">Копировать</button>
           </div>
-          <div class="hint" id="req-note">Оплатите перевод с карты (не через Paynet) и прикрепите скриншот чека ниже.</div>
+          <div class="hint" id="req-note">Оплатите перевод с карты и прикрепите скриншот чека ниже.</div>
 
           <div style="margin-top:10px;">
             <label class="label" for="receipt-file">Скриншот чека</label>
@@ -682,6 +682,14 @@
         </div>
         <button class="btn-primary-full" id="btn-copy-bot" type="button">Скопировать ссылку на бота</button>
       </div>
+      <div class="panel" id="promo-box">
+        <label class="label" id="lbl-promo" for="promo-input">🎁 Промокод</label>
+        <div class="row">
+          <input id="promo-input" type="text" placeholder="VERO2026" autocomplete="off" />
+          <button class="btn-self" id="btn-apply-promo" type="button">Ок</button>
+        </div>
+        <div class="hint" id="promo-hint">Введите код из канала или после розыгрыша.</div>
+      </div>
       <div class="panel">
         <div class="label" id="lbl-lang">Язык</div>
         <div class="lang-row">
@@ -689,10 +697,6 @@
           <button class="lang-btn" data-lang="uz" type="button">🇺🇿 O'zbek</button>
           <button class="lang-btn" data-lang="en" type="button">🇬🇧 English</button>
         </div>
-      </div>
-      <div class="panel">
-        <div class="label" id="lbl-hist">История заказов</div>
-        <div id="prof-history"><div class="hint">Заказов пока нет.</div></div>
       </div>
     </section>
   </div>
@@ -750,10 +754,12 @@
         custom: "Своё количество Stars (от 50, по 240 UZS)", min: "Минимум — 50 Stars.",
         bal: "СЧЁТ", topup: "Сумма пополнения (до 350 000 UZS)",
         showReq: "Перейти к оплате", reqTitle: "Данные перевода", sumPay: "Сумма", card: "Карта",
-        copy: "Копировать", reqNote: "Оплатите перевод с карты (не через Paynet) и прикрепите скриншот чека ниже.", cancel: "Отмена",
+        copy: "Копировать", reqNote: "Оплатите перевод с карты и прикрепите скриншот чека ниже.", cancel: "Отмена",
         top: '<span class="emo emo-trophy">🏆</span> ТОП ПОКУПАТЕЛЕЙ', pos: "Ваша позиция",
         emptyTop: "Пока нет покупателей", emptyTopSub: "Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.",
-        lang: "Язык", ref: "Реферальная ссылка", hist: "История заказов", histEmpty: "Заказов пока нет.",
+        lang: "Язык", ref: "Реферальная ссылка",
+        promoLbl: "🎁 Промокод", promoPh: "VERO2026", promoBtn: "Ок", promoHint: "Введите код из канала или после розыгрыша.",
+        histEmpty: "Заказов пока нет.",
         checkout: "Оформить",
         copied: (x) => `✓ Скопировано: ${x}`,
         noFunds: (need) => `Не хватает средств. Нужно ещё ${need} — пополните через «+».`,
@@ -776,10 +782,12 @@
         custom: "Boshqa miqdor (50 dan, 240 UZS)", min: "Minimum — 50 Stars.",
         bal: "HISOB", topup: "To'ldirish summasi (350 000 UZS gacha)",
         showReq: "To'lovga o'tish", reqTitle: "O'tkazma ma'lumotlari", sumPay: "Summa", card: "Karta",
-        copy: "Nusxalash", reqNote: "Kartadan o'tkazma qiling (Paynet emas) va chek rasmini pastga yuklang.", cancel: "Bekor",
+        copy: "Nusxalash", reqNote: "Kartadan o'tkazma qiling va chek rasmini pastga yuklang.", cancel: "Bekor",
         top: '<span class="emo emo-trophy">🏆</span> TOP XARIDORLAR', pos: "Sizning o'rningiz",
         emptyTop: "Hali xaridorlar yo'q", emptyTopSub: "Haqiqiy buyurtmalar tushgach reyting yangilanadi. Soxta ismlar ko'rsatilmaydi.",
-        lang: "Til", ref: "Referal havola", hist: "Buyurtmalar tarixi", histEmpty: "Buyurtmalar yo'q.",
+        lang: "Til", ref: "Referal havola",
+        promoLbl: "🎁 Promokod", promoPh: "VERO2026", promoBtn: "Ok", promoHint: "Kanaldagi yoki tanlovdan keyingi kodni kiriting.",
+        histEmpty: "Buyurtmalar yo'q.",
         checkout: "Rasmiylashtirish",
         copied: (x) => `✓ Nusxalandi: ${x}`,
         noFunds: (need) => `Mablag' yetarli emas. Yana ${need} kerak — «+» orqali to'ldiring.`,
@@ -802,10 +810,12 @@
         custom: "Custom Stars (from 50, 240 UZS)", min: "Minimum — 50 Stars.",
         bal: "AMOUNT", topup: "Top up amount (up to 350,000 UZS)",
         showReq: "Proceed to payment", reqTitle: "Transfer details", sumPay: "Amount", card: "Card",
-        copy: "Copy", reqNote: "Transfer from card (not Paynet) and attach a receipt screenshot below.", cancel: "Cancel",
+        copy: "Copy", reqNote: "Transfer from card and attach a receipt screenshot below.", cancel: "Cancel",
         top: '<span class="emo emo-trophy">🏆</span> TOP BUYERS', pos: "Your rank",
         emptyTop: "No buyers yet", emptyTopSub: "Leaderboard updates when real orders arrive. Fake names are never shown.",
-        lang: "Language", ref: "Referral link", hist: "Order history", histEmpty: "No orders yet.",
+        lang: "Language", ref: "Referral link",
+        promoLbl: "🎁 Promo code", promoPh: "VERO2026", promoBtn: "Ok", promoHint: "Enter a code from the channel or giveaway.",
+        histEmpty: "No orders yet.",
         checkout: "Checkout",
         copied: (x) => `✓ Copied: ${x}`,
         noFunds: (need) => `Not enough funds. Need ${need} more — top up via «+».`,
@@ -1227,13 +1237,66 @@
     document.getElementById("btn-copy-bot").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
     document.getElementById("btn-cancel-pay").onclick = () => { clearInterval(timerId); document.getElementById("req-box").classList.add("hidden"); };
 
+    document.getElementById("btn-apply-promo").onclick = async () => {
+      const inp = document.getElementById("promo-input");
+      const hint = document.getElementById("promo-hint");
+      const code = (inp.value || "").trim().toUpperCase();
+      if (!code) {
+        hint.textContent = "Введите промокод.";
+        hint.className = "hint err";
+        return;
+      }
+      if (!uid || uid === "guest") {
+        showToast("Откройте мини-приложение внутри Telegram", true);
+        return;
+      }
+      const btn = document.getElementById("btn-apply-promo");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/promo`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            uid,
+            code,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const mapErr = {
+            not_found: "Промокод не найден.",
+            used: "Вы уже активировали этот промокод.",
+            limit_reached: "Лимит активаций исчерпан.",
+            missing_fields: "Введите промокод.",
+          };
+          const msg = mapErr[data.error] || data.error || "Не удалось активировать промокод.";
+          hint.textContent = msg;
+          hint.className = "hint err";
+          showToast(msg, true);
+          return;
+        }
+        if (typeof data.balance === "number") setBalance(data.balance);
+        inp.value = "";
+        const okMsg = `✓ Начислено ${fmt(data.amount || 0)}.`;
+        hint.textContent = okMsg;
+        hint.className = "hint ok";
+        showToast(`🎁 Промокод ${code} активирован! +${fmt(data.amount || 0)}`);
+      } catch (_) {
+        hint.textContent = "Ошибка сети.";
+        hint.className = "hint err";
+        showToast("Ошибка сети при активации промокода", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     function getHist() { return JSON.parse(localStorage.getItem("vero_hist_v5") || "[]"); }
     function renderHist() {
       const list = getHist();
       const html = list.length
         ? list.map((o) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
         : `<div class="hint">${I18N[lang].histEmpty}</div>`;
-      document.getElementById("prof-history").innerHTML = html;
       document.getElementById("wallet-history").innerHTML = html;
     }
 
@@ -1345,8 +1408,10 @@
       document.getElementById("txt-empty-top").textContent = t.emptyTopSub;
       document.getElementById("lbl-lang").textContent = t.lang;
       document.getElementById("lbl-ref").textContent = t.ref;
-      document.getElementById("lbl-hist").textContent = t.hist;
-      document.getElementById("lbl-hist-w").textContent = t.hist;
+      document.getElementById("lbl-promo").textContent = t.promoLbl;
+      document.getElementById("promo-input").placeholder = t.promoPh;
+      document.getElementById("btn-apply-promo").textContent = t.promoBtn;
+      document.getElementById("promo-hint").textContent = t.promoHint;
       document.getElementById("btn-checkout").textContent = t.checkout;
       renderAdBanner();
       renderChips();
