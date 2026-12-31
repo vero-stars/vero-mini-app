@@ -330,7 +330,7 @@
     .pod-col.first .pod-block { height: 84px; background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
     .pod-col.third .pod-block { height: 50px; background: rgba(255,255,255,0.03); color: #9ca3af; }
     .pos-bar {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px;
     }
@@ -600,7 +600,10 @@
       </div>
       <div class="pos-bar">
         <span style="color:var(--muted);font-weight:500;" id="lbl-pos">Ваша позиция</span>
-        <b style="color:var(--gold);" id="my-rank">—</b>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <b style="color:var(--gold);" id="my-rank">—</b>
+          <button class="copy-mini" id="btn-reset-top" type="button">🔄 Рестарт топ</button>
+        </div>
       </div>
       <div class="lb-card" id="top-lb-card">
         <table class="lb-table">
@@ -961,6 +964,12 @@
         }
       } catch (_) {}
     }
+
+    document.getElementById("btn-reset-top").onclick = async () => {
+      haptic("medium");
+      await syncLeaderboard();
+      showToast("🔄 Топ обновлён");
+    };
 
     const BAL_KEY = `vero_bal_${uid}`;
     let balance = Number(localStorage.getItem(BAL_KEY) || localStorage.getItem("vero_bal") || "0");
