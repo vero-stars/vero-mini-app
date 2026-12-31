@@ -1254,7 +1254,7 @@
       if (!o || !o.username) { showToast("Введите @username получателя", true); return; }
       await syncBalance();
       if (balance < o.price) {
-        showToast(I18N[lang].noFunds(fmt(o.price - balance)), true);
+        showToast(I18N[lang].noFunds(fmt(Math.max(0, o.price - balance))), true);
         return;
       }
 
@@ -1277,7 +1277,15 @@
         });
         resData = await res.json().catch(() => ({}));
         if (!res.ok || !resData.ok) {
-          showToast(resData.error === "insufficient_balance" ? I18N[lang].noFunds(fmt(o.price - balance)) : "Ошибка оформления заказа", true);
+          const serverBal = typeof resData.balance === "number" ? resData.balance : balance;
+          if (typeof resData.balance === "number") setBalance(resData.balance);
+          const need = Math.max(0, o.price - serverBal);
+          showToast(
+            resData.error === "insufficient_balance"
+              ? I18N[lang].noFunds(fmt(need))
+              : "Ошибка оформления заказа",
+            true
+          );
           return;
         }
       } catch (_) {
