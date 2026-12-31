@@ -685,7 +685,7 @@
       <div class="panel" id="promo-box">
         <label class="label" id="lbl-promo" for="promo-input">🎁 Промокод</label>
         <div class="row">
-          <input id="promo-input" type="text" placeholder="Введите код" autocomplete="off" />
+          <input id="promo-input" type="text" placeholder="Введите промокод" autocomplete="off" />
           <button class="btn-self" id="btn-apply-promo" type="button">Ок</button>
         </div>
         <div class="hint" id="promo-hint">Промокоды появляются в канале.</div>
@@ -758,7 +758,7 @@
         top: '<span class="emo emo-trophy">🏆</span> ТОП ПОКУПАТЕЛЕЙ', pos: "Ваша позиция",
         emptyTop: "Пока нет покупателей", emptyTopSub: "Когда появятся реальные заказы, рейтинг обновится. Вымышленные имена не показываются.",
         lang: "Язык", ref: "Реферальная ссылка",
-        promoLbl: "🎁 Промокод", promoPh: "Введите код", promoBtn: "Ок", promoHint: "Промокоды появляются в канале.",
+        promoLbl: "🎁 Промокод", promoPh: "Введите промокод", promoBtn: "Ок", promoHint: "Промокоды появляются в канале.",
         histEmpty: "Заказов пока нет.",
         checkout: "Оформить",
         copied: (x) => `✓ Скопировано: ${x}`,
@@ -786,7 +786,7 @@
         top: '<span class="emo emo-trophy">🏆</span> TOP XARIDORLAR', pos: "Sizning o'rningiz",
         emptyTop: "Hali xaridorlar yo'q", emptyTopSub: "Haqiqiy buyurtmalar tushgach reyting yangilanadi. Soxta ismlar ko'rsatilmaydi.",
         lang: "Til", ref: "Referal havola",
-        promoLbl: "🎁 Promokod", promoPh: "Kodni kiriting", promoBtn: "Ok", promoHint: "Promokodlar kanalda chiqadi.",
+        promoLbl: "🎁 Promokod", promoPh: "Promokodni kiriting", promoBtn: "Ok", promoHint: "Promokodlar kanalda paydo bo'ladi.",
         histEmpty: "Buyurtmalar yo'q.",
         checkout: "Rasmiylashtirish",
         copied: (x) => `✓ Nusxalandi: ${x}`,
@@ -814,7 +814,7 @@
         top: '<span class="emo emo-trophy">🏆</span> TOP BUYERS', pos: "Your rank",
         emptyTop: "No buyers yet", emptyTopSub: "Leaderboard updates when real orders arrive. Fake names are never shown.",
         lang: "Language", ref: "Referral link",
-        promoLbl: "🎁 Promo code", promoPh: "Enter code", promoBtn: "Ok", promoHint: "Promo codes are posted in the channel.",
+        promoLbl: "🎁 Promo code", promoPh: "Enter promo code", promoBtn: "Ok", promoHint: "Promo codes appear in the channel.",
         histEmpty: "No orders yet.",
         checkout: "Checkout",
         copied: (x) => `✓ Copied: ${x}`,
@@ -1220,3 +1220,239 @@
           document.getElementById("receipt-file").value = "";
           document.getElementById("receipt-preview").classList.add("hidden");
         }
+      } catch (err) {
+        showToast(`Ошибка сети при отправке чека: ${err?.message || err}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    const copyTxt = async (txt) => {
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      showToast(I18N[lang].copied(txt));
+    };
+    document.getElementById("copy-sum").onclick = () => copyTxt(document.getElementById("req-sum").textContent);
+    document.getElementById("copy-card").onclick = () => copyTxt(CARD_NUMBER.replace(/\s+/g, ""));
+    document.getElementById("copy-ref").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
+    document.getElementById("btn-copy-bot").onclick = () => copyTxt(document.getElementById("ref-link").textContent);
+    document.getElementById("btn-cancel-pay").onclick = () => { clearInterval(timerId); document.getElementById("req-box").classList.add("hidden"); };
+
+    document.getElementById("btn-apply-promo").onclick = async () => {
+      const inp = document.getElementById("promo-input");
+      const hint = document.getElementById("promo-hint");
+      const code = (inp.value || "").trim().toUpperCase();
+      if (!code) {
+        hint.textContent = "Введите промокод.";
+        hint.className = "hint err";
+        return;
+      }
+      if (!uid || uid === "guest") {
+        showToast("Откройте мини-приложение внутри Telegram", true);
+        return;
+      }
+      const btn = document.getElementById("btn-apply-promo");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/promo`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            uid,
+            code,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const mapErr = {
+            not_found: "Промокод не найден.",
+            used: "Вы уже активировали этот промокод.",
+            limit_reached: "Лимит активаций исчерпан.",
+            missing_fields: "Введите промокод.",
+          };
+          const msg = mapErr[data.error] || data.error || "Не удалось активировать промокод.";
+          hint.textContent = msg;
+          hint.className = "hint err";
+          showToast(msg, true);
+          return;
+        }
+        if (typeof data.balance === "number") setBalance(data.balance);
+        inp.value = "";
+        const okMsg = `✓ Начислено ${fmt(data.amount || 0)}.`;
+        hint.textContent = okMsg;
+        hint.className = "hint ok";
+        showToast(`🎁 Промокод ${code} активирован! +${fmt(data.amount || 0)}`);
+      } catch (_) {
+        hint.textContent = "Ошибка сети.";
+        hint.className = "hint err";
+        showToast("Ошибка сети при активации промокода", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function getHist() { return JSON.parse(localStorage.getItem("vero_hist_v5") || "[]"); }
+    function renderHist() {
+      const list = getHist();
+      const html = list.length
+        ? list.map((o) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;"><b>${o.title}</b> → @${o.username} • <span style="color:var(--gold);white-space:nowrap;">${fmt(o.price)}</span><div class="hint">${o.date}</div></div>`).join("")
+        : `<div class="hint">${I18N[lang].histEmpty}</div>`;
+      document.getElementById("wallet-history").innerHTML = html;
+    }
+
+    document.getElementById("btn-checkout").onclick = async () => {
+      const o = getOrder();
+      if (!o || !o.username) { showToast("Введите @username получателя", true); return; }
+      await syncBalance();
+      if (balance < o.price) {
+        showToast(I18N[lang].noFunds(fmt(Math.max(0, o.price - balance))), true);
+        return;
+      }
+
+      const btn = document.getElementById("btn-checkout");
+      btn.disabled = true;
+      const orderId = "#" + String(Math.floor(1000 + Math.random() * 9000));
+      let resData = null;
+      try {
+        const res = await fetch(`${API_BASE}/api/order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            uid,
+            buyerName: displayName,
+            orderId,
+            title: o.title,
+            username: o.username,
+            price: o.price,
+            lang,
+          }),
+        });
+        resData = await res.json().catch(() => ({}));
+        if (!res.ok || !resData.ok) {
+          if (typeof resData.balance === "number") setBalance(resData.balance);
+          const need = Math.max(0, o.price - balance);
+          showToast(
+            resData.error === "insufficient_balance"
+              ? I18N[lang].noFunds(fmt(need))
+              : "Ошибка оформления заказа",
+            true
+          );
+          return;
+        }
+      } catch (_) {
+        showToast("Ошибка сети при оформлении заказа", true);
+        return;
+      } finally {
+        btn.disabled = false;
+      }
+
+      if (typeof resData.balance === "number") setBalance(resData.balance);
+      else await syncBalance();
+
+      if (Array.isArray(resData.leaderboard)) {
+        leaderboardCache = resData.leaderboard;
+        saveLeaderboardCache(leaderboardCache);
+        renderLeaderboard(leaderboardCache);
+      } else {
+        await syncLeaderboard();
+      }
+
+      const list = getHist();
+      list.unshift({ ...o, orderId, date: new Date().toLocaleString("ru-RU") });
+      localStorage.setItem("vero_hist_v5", JSON.stringify(list.slice(0, 30)));
+      renderHist();
+
+      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance)));
+    };
+
+    function applyLang() {
+      const t = I18N[lang];
+      localStorage.setItem("vero_lang", lang);
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+      document.getElementById("nav-home").textContent = t.navHome;
+      document.getElementById("nav-stars").textContent = t.navStars;
+      document.getElementById("nav-top").textContent = t.navTop;
+      document.getElementById("nav-prof").textContent = t.navProf;
+      document.getElementById("lbl-hero-sub").innerHTML = t.heroSub;
+      document.getElementById("lbl-hub-prem").textContent = t.hubPrem;
+      document.getElementById("lbl-hub-wal-t").textContent = t.hubWalT;
+      document.getElementById("lbl-hub-wal-s").textContent = t.hubWalS;
+      document.getElementById("lbl-hub-top-t").textContent = t.hubTopT;
+      document.getElementById("lbl-hub-top-s").textContent = t.hubTopS;
+      document.getElementById("lbl-hub-ref-t").textContent = t.hubRefT;
+      document.getElementById("lbl-hub-ref-s").textContent = t.hubRefS;
+      document.getElementById("lbl-lb-title").textContent = t.lbTitle;
+      document.getElementById("lbl-lb-sub").textContent = t.lbSub;
+      document.getElementById("lbl-lb-user").textContent = t.lbUser;
+      document.getElementById("lbl-lb-user-top").textContent = t.lbUser;
+      document.getElementById("lbl-who").textContent = t.who;
+      document.getElementById("lbl-who-p").textContent = t.who;
+      document.getElementById("btn-self-s").textContent = t.self;
+      document.getElementById("btn-self-p").textContent = t.self;
+      document.getElementById("lbl-packs-s").textContent = t.packs;
+      document.getElementById("lbl-custom").textContent = t.custom;
+      document.getElementById("custom-hint").textContent = t.min;
+      document.getElementById("lbl-bal").textContent = t.bal;
+      document.getElementById("lbl-topup").textContent = t.topup;
+      document.getElementById("btn-create-invoice").textContent = t.showReq;
+      document.getElementById("lbl-req-title").textContent = t.reqTitle;
+      document.getElementById("lbl-sum-pay").textContent = t.sumPay;
+      document.getElementById("lbl-card").textContent = t.card;
+      document.querySelectorAll(".copy-mini").forEach((b) => { if (b.id.startsWith("copy-")) b.textContent = t.copy; });
+      document.getElementById("req-note").textContent = t.reqNote;
+      document.getElementById("btn-cancel-pay").textContent = t.cancel;
+      document.getElementById("lbl-top").innerHTML = t.top;
+      document.getElementById("lbl-pos").textContent = t.pos;
+      document.getElementById("lbl-empty-top").textContent = t.emptyTop;
+      document.getElementById("txt-empty-top").textContent = t.emptyTopSub;
+      document.getElementById("lbl-lang").textContent = t.lang;
+      document.getElementById("lbl-ref").textContent = t.ref;
+      document.getElementById("lbl-promo").textContent = t.promoLbl;
+      document.getElementById("promo-input").placeholder = t.promoPh;
+      document.getElementById("btn-apply-promo").textContent = t.promoBtn;
+      document.getElementById("promo-hint").textContent = t.promoHint;
+      document.getElementById("btn-checkout").textContent = t.checkout;
+      renderAdBanner();
+      renderChips();
+      renderHist();
+      renderLeaderboard();
+      updateCheckout();
+    }
+    document.querySelectorAll(".lang-btn").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; applyLang(); }));
+
+    function switchNav(nav) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
+      ["home", "stars", "premium", "top", "wallet", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
+      const showOrder = nav === "stars" || nav === "premium";
+      document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
+      if (nav === "home") { renderAdBanner(); syncLeaderboard(); syncBalance(); }
+      if (nav === "top") syncLeaderboard();
+      if (nav === "wallet") syncBalance();
+      if (showOrder) { mode = nav; updateCheckout(); }
+    }
+    document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
+    document.getElementById("btn-wallet").onclick = () => switchNav("wallet");
+    document.getElementById("hub-hero-stars").onclick = () => switchNav("stars");
+    document.getElementById("hub-prem").onclick = () => switchNav("premium");
+    document.getElementById("hub-wallet").onclick = () => switchNav("wallet");
+    document.getElementById("hub-top").onclick = () => switchNav("top");
+    document.getElementById("hub-ref").onclick = () => switchNav("profile");
+
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const target = e.target.closest("button, .card, .hero-tile, .hub-tile, .ad-banner, .amt-chip, .w-tab, .balance-pill, .nav-btn");
+        if (!target || target.disabled) return;
+        if (target.id === "btn-checkout") haptic("medium");
+        else if (target.classList.contains("nav-btn") || target.classList.contains("card") || target.classList.contains("amt-chip") || target.classList.contains("w-tab")) haptic("selection");
+        else haptic("light");
+      },
+      { passive: true }
+    );
+
+    renderPackages();
+    applyLang();
+  </script>
+</body>
+</html>
