@@ -963,13 +963,11 @@
     }
 
     const BAL_KEY = `vero_bal_${uid}`;
-    let balance = Number(localStorage.getItem(BAL_KEY) || localStorage.getItem("vero_bal") || "0");
-    let balanceSynced = false;
+    let balance = Number(localStorage.getItem(BAL_KEY) || "0");
 
     function setBalance(v) {
       balance = Math.max(0, Number(v || 0));
       localStorage.setItem(BAL_KEY, String(balance));
-      localStorage.setItem("vero_bal", String(balance));
       document.getElementById("hdr-bal").textContent = fmt(balance);
       document.getElementById("wallet-bal").textContent = fmt(balance);
     }
@@ -979,14 +977,13 @@
       if (!uid || uid === "guest") return;
       try {
         const initData = tg?.initData || "";
-        const res = await fetch(`${API_BASE}/api/balance?uid=${encodeURIComponent(uid)}`, {
+        const res = await fetch(`${API_BASE}/api/balance?uid=${encodeURIComponent(uid)}&t=${Date.now()}`, {
+          cache: "no-store",
           headers: initData ? { "X-Telegram-Init-Data": initData } : {},
         });
         if (!res.ok) return;
         const data = await res.json();
-        if (typeof data.balance === "number") {
-          if (data.balance === 0 && balance > 0 && !balanceSynced) return;
-          balanceSynced = true;
+        if (data?.ok && typeof data.balance === "number") {
           setBalance(data.balance);
         }
       } catch (_) {}
@@ -1249,6 +1246,8 @@
         return;
       }
 
+      const btn = document.getElementById("btn-checkout");
+      btn.disabled = true;
       const orderId = "#" + String(Math.floor(1000 + Math.random() * 9000));
       let resData = null;
       try {
@@ -1268,9 +1267,8 @@
         });
         resData = await res.json().catch(() => ({}));
         if (!res.ok || !resData.ok) {
-          const serverBal = typeof resData.balance === "number" ? resData.balance : balance;
           if (typeof resData.balance === "number") setBalance(resData.balance);
-          const need = Math.max(0, o.price - serverBal);
+          const need = Math.max(0, o.price - balance);
           showToast(
             resData.error === "insufficient_balance"
               ? I18N[lang].noFunds(fmt(need))
@@ -1282,10 +1280,12 @@
       } catch (_) {
         showToast("Ошибка сети при оформлении заказа", true);
         return;
+      } finally {
+        btn.disabled = false;
       }
 
       if (typeof resData.balance === "number") setBalance(resData.balance);
-      else setBalance(balance - o.price);
+      else await syncBalance();
 
       if (Array.isArray(resData.leaderboard)) {
         leaderboardCache = resData.leaderboard;
@@ -1361,7 +1361,7 @@
       ["home", "stars", "premium", "top", "wallet", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
-      if (nav === "home") { renderAdBanner(); syncLeaderboard(); }
+      if (nav === "home") { renderAdBanner(); syncLeaderboard(); syncBalance(); }
       if (nav === "top") syncLeaderboard();
       if (nav === "wallet") syncBalance();
       if (showOrder) { mode = nav; updateCheckout(); }
