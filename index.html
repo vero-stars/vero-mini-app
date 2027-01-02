@@ -190,6 +190,38 @@
     .hub-title { font-size: 15px; font-weight: 600; }
     .hub-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
+    /* VIP card */
+    .vip-card {
+      background:
+        radial-gradient(340px 140px at 100% 0%, rgba(240, 192, 89, 0.2), transparent 68%),
+        linear-gradient(145deg, rgba(255,255,255,0.06), rgba(14,17,23,0.94));
+      border: 1px solid var(--gold-border);
+      border-radius: 20px; padding: 16px; margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .vip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .vip-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--gold-dim); border: 1px solid var(--gold-border);
+      color: var(--gold-2); font-size: 11px; font-weight: 700;
+    }
+    .vip-meter {
+      height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08);
+      overflow: hidden; margin: 10px 0 12px;
+    }
+    .vip-meter > i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      transition: width 0.25s ease;
+    }
+    .vip-pill-mini {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+      background: var(--gold-dim); border: 1px solid var(--gold-border);
+      color: var(--gold-2); font-size: 10px; font-weight: 700; vertical-align: middle;
+    }
+
     /* Automatic leaderboard table */
     .lb-card {
       background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
@@ -301,6 +333,7 @@
     }
     .card-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
     .card-price { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+    .card-price s { color: rgba(147,155,174,0.65); margin-right: 5px; font-weight: 400; }
     .card.active .card-price { color: var(--gold-2); font-weight: 600; }
 
     /* Podium TOP */
@@ -407,6 +440,7 @@
       font-weight: 700; font-size: 13px; cursor: pointer;
       box-shadow: 0 8px 20px rgba(240, 192, 89, 0.2);
     }
+    .btn-primary-full:disabled { opacity: 0.45; }
 
     /* Toast */
     .receipt-toast {
@@ -463,7 +497,7 @@
       <div class="user-chip">
         <div class="avatar" id="avatar">V</div>
         <div>
-          <div class="u-name" id="u-name">VERO • STARS</div>
+          <div class="u-name" id="u-name">VERO • STARS <span class="vip-pill-mini hidden" id="hdr-vip">👑 VIP</span></div>
           <div class="u-id" id="u-id">1 ⭐ = 240 UZS</div>
         </div>
       </div>
@@ -500,10 +534,10 @@
           <div class="hub-title" id="lbl-hub-top-t">Топ</div>
           <div class="hub-sub" id="lbl-hub-top-s">Рейтинг 2-1-3</div>
         </div>
-        <div class="hub-tile" id="hub-ref">
-          <div class="hub-icon"><span class="emo">👥</span></div>
-          <div class="hub-title" id="lbl-hub-ref-t">Рефералы</div>
-          <div class="hub-sub" id="lbl-hub-ref-s">Бонус 5%</div>
+        <div class="hub-tile" id="hub-vip">
+          <div class="hub-icon"><span class="emo emo-star">👑</span></div>
+          <div class="hub-title">VIP</div>
+          <div class="hub-sub" id="lbl-hub-vip-s">45 000 UZS • −30/⭐</div>
         </div>
       </div>
 
@@ -547,6 +581,13 @@
 
     <!-- STARS -->
     <section id="view-stars" class="hidden anim">
+      <div class="panel" id="vip-stars-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-size:12px;line-height:1.35;">
+          <b style="color:var(--gold-2);" id="vip-stars-title">👑 VIP статус</b>
+          <div class="u-id" id="vip-stars-sub">Скидка −30 UZS/⭐ на 1 500 ⭐ (30 дней)</div>
+        </div>
+        <button class="copy-mini" id="btn-go-vip" type="button">Подробнее</button>
+      </div>
       <div class="panel">
         <label class="label" id="lbl-who" for="username-stars">Кому отправляем (@username)</label>
         <div class="row">
@@ -668,6 +709,30 @@
       </div>
     </section>
 
+    <!-- VIP -->
+    <section id="view-vip" class="hidden anim">
+      <div class="vip-card">
+        <div class="vip-head">
+          <div>
+            <div class="hero-kicker">VERO • VIP</div>
+            <div class="hero-tile-title">VIP на 30 дней</div>
+          </div>
+          <span class="vip-badge" id="vip-status-badge">Не активен</span>
+        </div>
+        <div class="hint" style="margin-top:0;">
+          • Скидка <b>−30 UZS/⭐</b> на пакеты и своё количество<br/>
+          • Лимит скидки: <b>1 500 ⭐</b> за 30 дней (выгода до 45 000 UZS)<br/>
+          • После исчерпания лимита действует стандартный курс 240 UZS/⭐
+        </div>
+        <div class="vip-meter"><i id="vip-meter-fill"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px;">
+          <span id="vip-quota-txt">Использовано: 0 / 1 500 ⭐</span>
+          <span id="vip-left-txt" style="color:var(--gold-2);font-weight:600;">Остаток: 0 ⭐</span>
+        </div>
+        <button class="btn-primary-full" id="btn-buy-vip" type="button">Купить VIP • 45 000 UZS</button>
+      </div>
+    </section>
+
     <!-- ПРОФИЛЬ -->
     <section id="view-profile" class="hidden anim">
       <div class="panel">
@@ -723,6 +788,8 @@
     const API_BASE = "https://vero-stars-bot-production.up.railway.app";
     const CARD_NUMBER = "4413 5976 1437 1514";
     const STAR_RATE = 240;
+    const VIP_PRICE = 45000;
+    const VIP_DISCOUNT_PER_STAR = 30;
     const LEADERBOARD_KEY = "vero_stars_leaderboard_v1";
 
     const tg = window.Telegram?.WebApp;
@@ -741,7 +808,7 @@
         navHome: "Главная", navStars: "Stars", navTop: "Топ", navProf: "Профиль",
         heroSub: 'Любое количество, в сумах • от 50 <span class="emo emo-star">⭐</span>',
         hubPrem: "3, 6 и 12 месяцев", hubWalT: "Кошелёк", hubWalS: "Пополнение",
-        hubTopT: "Топ", hubTopS: "Рейтинг 2-1-3", hubRefT: "Рефералы", hubRefS: "Бонус 5%",
+        hubTopT: "Топ", hubTopS: "Рейтинг 2-1-3", hubVipS: "45 000 UZS • −30/⭐",
         liveText: "Приём заявок 24/7",
         lbTitle: "🏆 Рейтинг Stars", lbSub: "Общий топ", lbUser: "Покупатель",
         adBadge: "Навигация", adGo: "Открыть →", adEmptyGo: "Свободно",
@@ -769,7 +836,7 @@
         navHome: "Asosiy", navStars: "Stars", navTop: "Top", navProf: "Profil",
         heroSub: 'Istalgan miqdor, so\'mda • 50 <span class="emo emo-star">⭐</span> dan',
         hubPrem: "3, 6 va 12 oy", hubWalT: "Hamyon", hubWalS: "To'ldirish",
-        hubTopT: "Top", hubTopS: "Reyting 2-1-3", hubRefT: "Referallar", hubRefS: "Bonus 5%",
+        hubTopT: "Top", hubTopS: "Reyting 2-1-3", hubVipS: "45 000 UZS • −30/⭐",
         liveText: "24/7 qabul",
         lbTitle: "🏆 Stars reytingi", lbSub: "Umumiy top", lbUser: "Xaridor",
         adBadge: "Navigatsiya", adGo: "Ochish →", adEmptyGo: "Bo'sh",
@@ -797,7 +864,7 @@
         navHome: "Home", navStars: "Stars", navTop: "Top", navProf: "Profile",
         heroSub: 'Any amount, in UZS • from 50 <span class="emo emo-star">⭐</span>',
         hubPrem: "3, 6 & 12 months", hubWalT: "Wallet", hubWalS: "Top up",
-        hubTopT: "Top", hubTopS: "Ranking 2-1-3", hubRefT: "Referrals", hubRefS: "5% Bonus",
+        hubTopT: "Top", hubTopS: "Ranking 2-1-3", hubVipS: "45,000 UZS • −30/⭐",
         liveText: "24/7 orders",
         lbTitle: "🏆 Stars Leaderboard", lbSub: "Global top", lbUser: "Buyer",
         adBadge: "Navigation", adGo: "Open →", adEmptyGo: "Available",
@@ -896,13 +963,60 @@
         displayName = u.username ? `@${u.username}` : full;
         if (u.username) { uname = u.username; localStorage.setItem("vero_u", u.username); }
         document.getElementById("avatar").textContent = (u.first_name || "V")[0].toUpperCase();
-        document.getElementById("u-name").textContent = full;
+        document.getElementById("u-name").firstChild.textContent = full + " ";
         document.getElementById("u-id").textContent = `ID: ${u.id}`;
         document.getElementById("prof-name").textContent = full;
         document.getElementById("prof-meta").textContent = `ID: ${u.id}${uname ? " • @" + uname : ""}`;
       }
     }
     document.getElementById("ref-link").textContent = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+
+    /* VIP State */
+    let vipState = { active: false, stars_used: 0, stars_limit: 1500, stars_left: 0, discount_per_star: VIP_DISCOUNT_PER_STAR };
+    function calcVipDiscount(starsCount) {
+      if (!vipState.active || !starsCount || starsCount <= 0 || vipState.stars_left <= 0) return 0;
+      return Math.min(starsCount, vipState.stars_left) * VIP_DISCOUNT_PER_STAR;
+    }
+    function renderVipUI() {
+      const active = Boolean(vipState.active);
+      document.getElementById("hdr-vip").classList.toggle("hidden", !active);
+      const badge = document.getElementById("vip-status-badge");
+      badge.textContent = active ? "Активен" : "Не активен";
+      const used = Number(vipState.stars_used || 0);
+      const limit = Number(vipState.stars_limit || 1500);
+      const left = active ? Math.max(0, Number(vipState.stars_left || 0)) : 0;
+      const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+      document.getElementById("vip-meter-fill").style.width = `${pct}%`;
+      document.getElementById("vip-quota-txt").textContent = `Использовано: ${used} / ${limit} ⭐`;
+      document.getElementById("vip-left-txt").textContent = `Остаток: ${left} ⭐`;
+      const buyBtn = document.getElementById("btn-buy-vip");
+      buyBtn.textContent = active
+        ? `Продлить VIP • ${fmt(VIP_PRICE)}`
+        : `Купить VIP • ${fmt(VIP_PRICE)}`;
+
+      document.getElementById("vip-stars-title").textContent = active ? "👑 VIP активен" : "👑 VIP статус";
+      document.getElementById("vip-stars-sub").textContent = active
+        ? `Остаток скидки −30 UZS/⭐: ${left} из ${limit} ⭐`
+        : "Скидка −30 UZS/⭐ на 1 500 ⭐ (30 дней)";
+      renderPackages();
+      updateCheckout();
+    }
+    async function syncVip() {
+      if (!uid || uid === "guest") return;
+      try {
+        const initData = tg?.initData || "";
+        const res = await fetch(`${API_BASE}/api/vip?uid=${encodeURIComponent(uid)}&t=${Date.now()}`, {
+          cache: "no-store",
+          headers: initData ? { "X-Telegram-Init-Data": initData } : {},
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.ok && data.vip) {
+          vipState = data.vip;
+          renderVipUI();
+        }
+      } catch (_) {}
+    }
 
     /* Shared + Local Fallback Stars Leaderboard */
     let leaderboardCache = [];
@@ -999,6 +1113,7 @@
       } catch (_) {}
     }
     syncBalance();
+    syncVip();
     syncLeaderboard();
 
     const uStars = document.getElementById("username-stars");
@@ -1067,7 +1182,12 @@
       STARS_PACKAGES.forEach((p, idx) => {
         const d = document.createElement("div");
         d.className = "card" + (customStar === null && selStar.amount === p.amount ? " active" : "");
-        d.innerHTML = `<div class="card-title"><span class="emo emo-star" style="animation-delay:${(idx % 5) * 0.35}s">⭐</span> ${p.amount}</div><div class="card-price">${fmt(p.price)}</div>`;
+        const disc = calcVipDiscount(p.amount);
+        const finalPrice = Math.max(0, p.price - disc);
+        const priceHtml = disc > 0
+          ? `<s>${fmt(p.price)}</s> ${fmt(finalPrice)}`
+          : fmt(p.price);
+        d.innerHTML = `<div class="card-title"><span class="emo emo-star" style="animation-delay:${(idx % 5) * 0.35}s">⭐</span> ${p.amount}</div><div class="card-price">${priceHtml}</div>`;
         d.onclick = () => { customStar = null; document.getElementById("custom-stars").value = ""; selStar = p; renderPackages(); updateCheckout(); };
         sg.appendChild(d);
       });
@@ -1087,9 +1207,12 @@
         const amt = customStar !== null ? customStar : selStar.amount;
         if (!amt || amt < 50) return null;
         const exact = STARS_PACKAGES.find((x) => x.amount === amt);
-        return { type: "stars", amount: amt, price: exact ? exact.price : amt * STAR_RATE, username: target, title: `${amt} Stars` };
+        const basePrice = exact ? exact.price : amt * STAR_RATE;
+        const disc = calcVipDiscount(amt);
+        const price = Math.max(0, basePrice - disc);
+        return { type: "stars", amount: amt, basePrice, vipDiscount: disc, price, username: target, title: `${amt} Stars` };
       }
-      return { type: "premium", amount: 0, price: selPrem.price, username: target, title: `Premium • ${selPrem.label}` };
+      return { type: "premium", amount: 0, basePrice: selPrem.price, vipDiscount: 0, price: selPrem.price, username: target, title: `Premium • ${selPrem.label}` };
     }
 
     function updateCheckout() {
@@ -1097,7 +1220,7 @@
       const btn = document.getElementById("btn-checkout");
       if (!o) { document.getElementById("sum-title").textContent = I18N[lang].min; document.getElementById("sum-price").textContent = "—"; btn.disabled = true; return; }
       btn.disabled = false;
-      document.getElementById("sum-title").textContent = o.title;
+      document.getElementById("sum-title").textContent = o.vipDiscount > 0 ? `${o.title} • VIP −${fmt(o.vipDiscount)}` : o.title;
       document.getElementById("sum-price").textContent = fmt(o.price);
     }
 
@@ -1108,10 +1231,49 @@
         const v = parseInt(e.target.value, 10);
         customStar = Number.isNaN(v) ? 0 : v;
         if (customStar < 50) { hEl.textContent = I18N[lang].min; hEl.className = "hint err"; }
-        else { hEl.textContent = `${customStar} × ${STAR_RATE} = ${fmt(customStar * STAR_RATE)}`; hEl.className = "hint"; }
+        else {
+          const base = customStar * STAR_RATE;
+          const disc = calcVipDiscount(customStar);
+          hEl.textContent = disc > 0
+            ? `${customStar} × ${STAR_RATE} = ${fmt(base)} → VIP: ${fmt(Math.max(0, base - disc))}`
+            : `${customStar} × ${STAR_RATE} = ${fmt(base)}`;
+          hEl.className = "hint";
+        }
       }
       renderPackages(); updateCheckout();
     });
+
+    document.getElementById("btn-buy-vip").onclick = async () => {
+      if (!uid || uid === "guest") { showToast("Откройте мини-приложение внутри Telegram", true); return; }
+      await syncBalance();
+      if (balance < VIP_PRICE) {
+        showToast(I18N[lang].noFunds(fmt(Math.max(0, VIP_PRICE - balance))), true);
+        return;
+      }
+      const btn = document.getElementById("btn-buy-vip");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/vip/buy`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg?.initData || "", uid }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          if (typeof data.balance === "number") setBalance(data.balance);
+          showToast(data.error === "insufficient_balance" ? I18N[lang].noFunds(fmt(Math.max(0, VIP_PRICE - balance))) : "Не удалось купить VIP", true);
+          return;
+        }
+        if (typeof data.balance === "number") setBalance(data.balance);
+        if (data.vip) vipState = data.vip;
+        renderVipUI();
+        showToast("👑 VIP активирован на 30 дней! Лимит скидки: 1 500 ⭐");
+      } catch (_) {
+        showToast("Ошибка сети при покупке VIP", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     document.querySelectorAll(".w-tab").forEach((b) => {
       b.onclick = () => {
@@ -1324,7 +1486,7 @@
             orderId,
             title: o.title,
             username: o.username,
-            price: o.price,
+            price: o.basePrice ?? o.price,
             lang,
           }),
         });
@@ -1350,6 +1512,13 @@
       if (typeof resData.balance === "number") setBalance(resData.balance);
       else await syncBalance();
 
+      if (resData.vip) {
+        vipState = resData.vip;
+        renderVipUI();
+      } else {
+        await syncVip();
+      }
+
       if (Array.isArray(resData.leaderboard)) {
         leaderboardCache = resData.leaderboard;
         saveLeaderboardCache(leaderboardCache);
@@ -1358,12 +1527,13 @@
         await syncLeaderboard();
       }
 
+      const paidPrice = Math.max(0, (o.basePrice ?? o.price) - Number(resData.vip_discount ?? o.vipDiscount ?? 0));
       const list = getHist();
-      list.unshift({ ...o, orderId, date: new Date().toLocaleString("ru-RU") });
+      list.unshift({ ...o, price: paidPrice, orderId, date: new Date().toLocaleString("ru-RU") });
       localStorage.setItem("vero_hist_v5", JSON.stringify(list.slice(0, 30)));
       renderHist();
 
-      showToast(I18N[lang].paidOk(o.title, o.username, fmt(o.price), fmt(balance)));
+      showToast(I18N[lang].paidOk(o.title, o.username, fmt(paidPrice), fmt(balance)));
     };
 
     function applyLang() {
@@ -1380,8 +1550,7 @@
       document.getElementById("lbl-hub-wal-s").textContent = t.hubWalS;
       document.getElementById("lbl-hub-top-t").textContent = t.hubTopT;
       document.getElementById("lbl-hub-top-s").textContent = t.hubTopS;
-      document.getElementById("lbl-hub-ref-t").textContent = t.hubRefT;
-      document.getElementById("lbl-hub-ref-s").textContent = t.hubRefS;
+      document.getElementById("lbl-hub-vip-s").textContent = t.hubVipS;
       document.getElementById("lbl-lb-title").textContent = t.lbTitle;
       document.getElementById("lbl-lb-sub").textContent = t.lbSub;
       document.getElementById("lbl-lb-user").textContent = t.lbUser;
@@ -1417,19 +1586,21 @@
       renderChips();
       renderHist();
       renderLeaderboard();
+      renderVipUI();
       updateCheckout();
     }
     document.querySelectorAll(".lang-btn").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; applyLang(); }));
 
     function switchNav(nav) {
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
-      ["home", "stars", "premium", "top", "wallet", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
+      ["home", "stars", "premium", "top", "wallet", "vip", "profile"].forEach((id) => document.getElementById("view-" + id).classList.toggle("hidden", id !== nav));
       const showOrder = nav === "stars" || nav === "premium";
       document.getElementById("checkout-bar").classList.toggle("hidden", !showOrder);
-      if (nav === "home") { renderAdBanner(); syncLeaderboard(); syncBalance(); }
+      if (nav === "home") { renderAdBanner(); syncLeaderboard(); syncBalance(); syncVip(); }
       if (nav === "top") syncLeaderboard();
       if (nav === "wallet") syncBalance();
-      if (showOrder) { mode = nav; updateCheckout(); }
+      if (nav === "vip") { syncVip(); syncBalance(); }
+      if (showOrder) { mode = nav; syncVip(); updateCheckout(); }
     }
     document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchNav(b.dataset.nav)));
     document.getElementById("btn-wallet").onclick = () => switchNav("wallet");
@@ -1437,7 +1608,8 @@
     document.getElementById("hub-prem").onclick = () => switchNav("premium");
     document.getElementById("hub-wallet").onclick = () => switchNav("wallet");
     document.getElementById("hub-top").onclick = () => switchNav("top");
-    document.getElementById("hub-ref").onclick = () => switchNav("profile");
+    document.getElementById("hub-vip").onclick = () => switchNav("vip");
+    document.getElementById("btn-go-vip").onclick = () => switchNav("vip");
 
     document.addEventListener(
       "pointerdown",
